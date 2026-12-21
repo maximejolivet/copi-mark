@@ -1,32 +1,123 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-/* Dark only: the browser draws scrollbars and form controls in dark mode too. */
+/* Coinbase-inspired: one blue, near-black ink, flat surfaces, pill buttons, no shadows. */
 :root {
-  color-scheme: dark;
+  color-scheme: light;
+  --background: #f4f5f7; /* the page */
+  --foreground: #0a0b0d; /* near-black ink: 19.7:1 on white */
+  --card: #ffffff;
+  --card-foreground: #0a0b0d;
+  --popover: #ffffff;
+  --popover-foreground: #0a0b0d;
+  --primary: #0052ff; /* the one brand blue */
+  --primary-foreground: #ffffff; /* 5.75:1 on blue */
+  --secondary: #eef4ff;
+  --secondary-foreground: #0a0b0d;
+  --muted: #eef0f3;
+  --muted-foreground: #5b616e; /* 6.2:1 on white */
+  --accent: #eef4ff;
+  --accent-foreground: #0a0b0d;
+  --destructive: #d33131;
+  --border: #dee1e7;
+  --input: #7c8493; /* 3.8:1 on white for control borders (WCAG 1.4.11) */
+  --ring: #0052ff;
+  --chart-1: #0052ff;
+  --chart-2: #5b616e;
+  --chart-3: #7c8493;
+  --chart-4: #dee1e7;
+  --chart-5: #0a0b0d;
+  --radius: 0.75rem;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #0a0b0d;
+  --sidebar-primary: #0052ff;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #eef4ff;
+  --sidebar-accent-foreground: #0a0b0d;
+  --sidebar-border: #dee1e7;
+  --sidebar-ring: #0052ff;
 }
 
 @theme {
-  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
-  --color-canvas: #141214;
-  --color-surface: #1f1c1e;
-  --color-fg: #f5f1ef;
-  --color-muted: #a49c9e;
-  --color-line: #3a3437;
-  --color-field: #7a7176; /* 3:1 minimum for input and control borders (WCAG 1.4.11) */
-  --color-accent: #d93a2e;
-  --color-accent-hover: #b82f25;
-  --color-danger: #ff7a6e;
+  --color-canvas: #f4f5f7;
+  --color-desk: #ffffff; /* the white well the preview sits on */
+  --color-surface: #ffffff;
+  --color-fg: #0a0b0d;
+  --color-soft: #5b616e;
+  --color-line: #dee1e7;
+  --color-field: #7c8493;
+  --color-brand: #0052ff;
+  --color-brand-hover: #0040c1;
+  --color-danger: #d33131;
 }
 
 @layer base {
+  a,
+  button,
+  summary,
+  select,
+  label[for],
+  [role="button"],
+  [role="tab"],
+  input[type="file"]::file-selector-button {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [role="button"][aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
   body {
     background-color: var(--color-canvas);
+    @apply bg-background text-foreground;
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-fg);
+    outline: 3px solid var(--color-brand);
     outline-offset: 3px;
   }
+
+  * {
+    @apply border-border outline-ring/50;
+  }
+}
+
+/* The watermark lands on the page like a rubber stamp: one motion, when a preview is ready. */
+@keyframes stamp-in {
+  from {
+    opacity: 0;
+    transform: scale(1.08);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.watermark-stamp {
+  animation: stamp-in 420ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  transform-origin: center;
+}
+
+/* The empty sheet leans up when a file is dragged over the page. */
+.drop-sheet {
+  transition: transform 260ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 260ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+[data-dragging] .drop-sheet {
+  transform: translateY(-6px) rotate(-1.5deg);
+  box-shadow: 0 12px 24px -12px rgb(10 11 13 / 0.25), 0 0 0 1px var(--color-line);
+}
+
+/* Press feedback on the main action. */
+.cta-press {
+  transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 160ms;
+}
+
+.cta-press:active {
+  transform: scale(0.97);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -34,4 +125,46 @@
     transition: none !important;
     animation: none !important;
   }
+}
+
+@theme inline {
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }

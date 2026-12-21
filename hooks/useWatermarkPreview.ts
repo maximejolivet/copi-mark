@@ -1,10 +1,10 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import { watermarkDocument, WatermarkError, stackPages } from "@/lib/watermark";
+import { watermarkDocument, WatermarkError } from "@/lib/watermark";
 import type { Watermark, WatermarkStyle } from "@/lib/watermark/style";
+import type { MessageKey } from "@/lib/i18n/messages";
 
-const GENERIC_ERROR = "Erreur lors du traitement du fichier. Réessayez avec un autre fichier.";
 
 export type PreviewStatus = "idle" | "loading" | "ready" | "error";
 
@@ -13,7 +13,7 @@ export type PreviewStatus = "idle" | "loading" | "ready" | "error";
 export function useWatermarkPreview() {
   const [status, setStatus] = useState<PreviewStatus>("idle");
   const [applied, setApplied] = useState<Watermark | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<MessageKey | null>(null);
 
   const canvases = useRef<HTMLCanvasElement[]>([]);
   // Each call gets an id; only the latest call may update the state.
@@ -33,16 +33,13 @@ export function useWatermarkPreview() {
       if (id !== requestId.current) return;
       console.error(err);
       canvases.current = [];
-      setError(err instanceof WatermarkError ? err.message : GENERIC_ERROR);
+      setError(err instanceof WatermarkError ? err.key : "error.generic");
       setStatus("error");
     }
   }, []);
 
-  // The whole document as one PNG, for download.
-  const downloadCanvas = useCallback(
-    () => (canvases.current.length ? stackPages(canvases.current) : null),
-    []
-  );
+  // One canvas per page, for the PDF download.
+  const downloadPages = useCallback(() => canvases.current, []);
 
-  return { status, applied, error, generate, downloadCanvas };
+  return { status, applied, error, generate, downloadPages };
 }

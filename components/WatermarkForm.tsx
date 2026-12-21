@@ -1,6 +1,16 @@
 "use client";
 
-import { DENSITY_LABELS, type WatermarkStyle } from "@/lib/watermark/style";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Slider } from "@/components/ui/slider";
+import { Switch } from "@/components/ui/switch";
+import { useLocale } from "@/lib/i18n/locale";
+import type { MessageKey } from "@/lib/i18n/messages";
+import { first } from "@/lib/utils";
+import type { WatermarkStyle } from "@/lib/watermark/style";
+
+const DENSITY_KEYS: MessageKey[] = ["density.1", "density.2", "density.3", "density.4", "density.5"];
 
 type Props = {
   text: string;
@@ -21,76 +31,75 @@ export default function WatermarkForm({
   onAutoPreviewChange,
   onApply,
 }: Props) {
+  const { t } = useLocale();
+  const opacity = Math.round(style.opacity * 100);
+
   return (
     <div className="flex flex-col gap-3">
-      <label htmlFor="watermark-text" className="text-sm font-medium">
-        <span className="mr-2 tabular-nums text-muted">2</span>
-        Texte du filigrane
-      </label>
-      <input
+      <Label htmlFor="watermark-text" className="text-sm font-medium">
+        <span className="mr-2 inline-flex size-6 items-center justify-center rounded-full bg-brand text-xs font-bold tabular-nums text-white">2</span>
+        {t("watermark.text")}
+      </Label>
+      <Input
         id="watermark-text"
         type="text"
         value={text}
         onChange={(e) => onTextChange(e.target.value)}
-        className="w-full rounded-lg border border-field bg-surface px-3 py-2.5 text-fg placeholder:text-muted focus:border-fg"
-        placeholder="Exemple : Dossier / NOM PRENOM / DD/MM/YYYY"
+        className="h-10 border-fg bg-surface px-3 text-base"
+        placeholder={t("watermark.placeholder")}
       />
-      <div className="flex flex-col gap-3 border-t border-line pt-4">
-        <label className="flex items-center justify-between text-sm">
-          Couleur
-          <input
-            type="color"
-            value={style.color}
-            onChange={(e) => onStyleChange({ ...style, color: e.target.value })}
-            className="h-8 w-12 cursor-pointer rounded border border-field bg-surface p-0.5"
-          />
-        </label>
-        <label className="flex flex-col gap-1 text-sm">
-          <span className="flex justify-between">
-            Opacité <span className="tabular-nums text-muted">{Math.round(style.opacity * 100)} %</span>
+      <div className="flex flex-col gap-4 border-t border-line pt-4">
+        <label className="flex min-h-11 items-center justify-between text-sm">
+          {t("watermark.color")}
+          <span className="flex items-center gap-3">
+            <span className="font-mono text-xs uppercase tabular-nums text-soft">{style.color}</span>
+            <input
+              type="color"
+              value={style.color}
+              onChange={(e) => onStyleChange({ ...style, color: e.target.value })}
+              className="size-11 cursor-pointer appearance-none overflow-hidden rounded-full border-2 border-white bg-transparent p-0 shadow-[0_0_0_1px_var(--color-line)] [&::-moz-color-swatch]:rounded-full [&::-moz-color-swatch]:border-0 [&::-webkit-color-swatch-wrapper]:p-0 [&::-webkit-color-swatch]:rounded-full [&::-webkit-color-swatch]:border-0"
+            />
           </span>
-          <input
-            type="range"
+        </label>
+        <div className="flex flex-col gap-2 text-sm">
+          <div className="flex justify-between">
+            <Label htmlFor="watermark-opacity" className="text-sm font-normal">{t("watermark.opacity")}</Label>
+            <span className="tabular-nums text-soft">{opacity} %</span>
+          </div>
+          <Slider
+            id="watermark-opacity"
             min={10}
             max={100}
             step={5}
-            value={Math.round(style.opacity * 100)}
-            onChange={(e) => onStyleChange({ ...style, opacity: Number(e.target.value) / 100 })}
-            className="accent-accent"
+            value={[opacity]}
+            onValueChange={(value) => onStyleChange({ ...style, opacity: first(value) / 100 })}
           />
-        </label>
-        <label className="flex flex-col gap-1 text-sm">
-          <span className="flex justify-between">
-            Répétition <span className="text-muted">{DENSITY_LABELS[style.density - 1]}</span>
-          </span>
-          <input
-            type="range"
+        </div>
+        <div className="flex flex-col gap-2 text-sm">
+          <div className="flex justify-between">
+            <Label htmlFor="watermark-density" className="text-sm font-normal">{t("watermark.density")}</Label>
+            <span className="text-soft">{t(DENSITY_KEYS[style.density - 1])}</span>
+          </div>
+          <Slider
+            id="watermark-density"
             min={1}
             max={5}
             step={1}
-            value={style.density}
-            onChange={(e) => onStyleChange({ ...style, density: Number(e.target.value) })}
-            className="accent-accent"
+            value={[style.density]}
+            onValueChange={(value) => onStyleChange({ ...style, density: first(value) })}
           />
-        </label>
+        </div>
       </div>
-      <label className="flex items-center gap-2 text-sm">
-        <input
-          type="checkbox"
-          checked={autoPreview}
-          onChange={(e) => onAutoPreviewChange(e.target.checked)}
-          className="size-4 accent-accent"
-        />
-        Aperçu auto
-      </label>
+      <div className="flex min-h-11 items-center justify-between gap-3">
+        <Label htmlFor="auto-preview" className="text-sm font-normal">
+          {t("watermark.auto")}
+        </Label>
+        <Switch id="auto-preview" checked={autoPreview} onCheckedChange={onAutoPreviewChange} />
+      </div>
       {!autoPreview && (
-        <button
-          type="button"
-          onClick={onApply}
-          className="w-full rounded-lg bg-accent px-4 py-2.5 font-semibold text-white hover:bg-accent-hover"
-        >
-          Appliquer le filigrane
-        </button>
+        <Button type="button" size="lg" onClick={onApply} className="cta-press h-14 w-full rounded-full text-base font-semibold">
+          {t("watermark.apply")}
+        </Button>
       )}
     </div>
   );
