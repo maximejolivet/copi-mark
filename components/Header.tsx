@@ -9,14 +9,14 @@ export default async function Header() {
           <rect width="1" height="2" x="2" fill="#ED2939" />
         </svg>
         <h1 className="text-2xl sm:text-4xl font-bold text-gray-900 text-center flex items-center justify-center">
-          Filigraneur.fr
+          Garde-Copie
         </h1>
       </div>
       <h2 className="text-lg sm:text-lg  text-gray-600 text-center items-center justify-center gap-[5px]  leading-tight">
         <span className="block sm:inline">
           Outil{" "}
           <a
-            href="https://github.com/cyberclarence/filigraneur"
+            href="https://github.com/maximejolivet/garde-copie"
             target="_blank"
             rel="noopener noreferrer"
             className="text-blue-600 hover:underline underline"

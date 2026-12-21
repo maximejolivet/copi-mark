@@ -1,32 +1,34 @@
-# Filigraneur : Filigrane Facile et Sécurisé
+# Garde-Copie - Vos documents, réservés à leur destinataire
 
-## Pourquoi Filigraneur ?
+Garde-Copie ajoute un filigrane à vos copies de documents (carte d'identité, justificatifs de domicile, fiches de paie...) **directement dans votre navigateur**. Aucun fichier n'est envoyé sur un serveur.
 
-Imaginez un instant : vous avez besoin d'ajouter un filigrane à un document important. Vous découvrez le site gouvernemental https://filigrane.beta.gouv.fr/, mais un détail vous arrête net. Ce site, bien que pratique, envoie une copie de vos documents sur ses serveurs. Un risque que vous n'êtes pas prêt à prendre.
+## Pourquoi un filigrane ?
 
-C'est là que Filigraneur.fr entre en jeu.
+Quand vous envoyez la copie d'une pièce d'identité pour un dossier de location ou une démarche, un filigrane du type « Document destiné uniquement à la location - agence X - 21/12/2026 » rend sa réutilisation frauduleuse beaucoup plus difficile.
 
-### La Sécurité Avant Tout
+Un filigrane est un moyen de **dissuasion**, pas une protection absolue : il complique la réutilisation d'un document, il ne la rend pas impossible.
 
-Le site gouvernemental, avec ses 550 000 visites mensuelles, est une cible de choix pour les cybercriminels. Imaginez : une carte d'identité peut se vendre jusqu'à 1000€ sur le marché noir. Le potentiel butin d'une attaque réussie pour une organisation criminelle est astronomique.
+## Ce qui distingue Garde-Copie
 
-## Notre solution
+- **Traitement 100 % local** : le rendu des PDF et des images se fait dans votre navigateur grâce à [PDF.js](https://mozilla.github.io/pdf.js/) (Mozilla).
+- **Zéro transfert** : vos documents ne quittent jamais votre appareil.
+- **Open source** : le code est public et vérifiable.
 
-Filigraneur repense complètement l'approche :
+## Développement
 
-1. **Traitement 100% Local** : Grâce à la puissante bibliothèque open-source PDF.js de Mozilla, tout se passe sur votre appareil. Vos documents restent où ils doivent être : entre vos mains.
+Stack : Next.js, TailwindCSS, PDF.js, Cloudflare Pages.
 
-2. **Zéro Transfert** : Aucun document n'est jamais envoyé sur nos serveurs. Pas de données à voler, pas de risque pour vous.
+```bash
+bun install      # ou npm install
+bun run dev
+```
 
-3. **Surveillance Continue** : Un bot vérifie en permanence l'intégrité de notre code. La moindre modification non autorisée déclenche une alerte, vous garantissant que le site que vous utilisez est toujours celui que nous avons conçu pour votre sécurité.
+Variable d'environnement optionnelle : `NEXT_PUBLIC_SITE_URL` (URL publique du site, utilisée pour les métadonnées Open Graph).
 
-Avec Filigraneur.fr, protégez vos documents sensibles tout en bénéficiant d'un service de filigrane de qualité. Votre sécurité est notre priorité absolue.
+## Origine du projet et licence
 
-## pour les développeurs
+Garde-Copie est un fork de **[Filigraneur](https://github.com/cyberclarence/filigraneur)**, créé par **CyberClarence**. Merci à lui pour le travail d'origine.
 
-Techno: NextJS, TailwindCSS, PDF.js & Vercel
-Contactez moi si vous voulez aider: clarence@filigraneur.fr
+Depuis décembre 2026, ce fork est maintenu par [Maxime Jolivet](https://github.com/maximejolivet) et a été modifié par rapport à l'original (changement de nom, textes, et évolutions listées dans l'historique Git).
 
-## Licence
-
-Le projet est sous licence AGPL
+Le projet est distribué sous licence **GNU Affero General Public License v3.0** - voir le fichier [LICENSE](./LICENSE). Toute version modifiée mise à disposition, y compris via un site web, doit publier son code source sous la même licence.

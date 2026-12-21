@@ -15,40 +15,44 @@ import "./globals.css";
 
 export const runtime = "edge";
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+
+const description =
+  "Ajoutez un filigrane à vos copies de documents (carte d'identité, justificatifs) directement dans votre navigateur : aucun fichier n'est envoyé sur un serveur.";
+
 export const metadata: Metadata = {
-  title: "🛡️ Filigraneur - Filigrane Facile et Sécurisé 🛡️",
-  description:
-    "Version SECURISÉE et OPEN SOURCE du site du gouvernement (qui lui présente des vulnérabilités)",
+  title: "Garde-Copie - Vos documents, réservés à leur destinataire",
+  description,
   icons: {
     icon: "/favicon.ico",
   },
   keywords: [
     "filigrane",
-    "filigraneur",
-    "filigrane facile",
-    "filigrane sécurisé",
+    "filigrane document",
+    "filigrane carte d'identité",
+    "filigrane local",
+    "garde-copie",
   ],
-  metadataBase: new URL("https://filigraneur.fr"),
-  applicationName: "Filigraneur",
+  metadataBase: new URL(siteUrl),
+  applicationName: "Garde-Copie",
   robots: {
     index: true,
     follow: true,
   },
 
-  creator: "CyberClarence",
+  creator: "Maxime Jolivet",
   appleWebApp: {
-    title: "Filigraneur",
+    title: "Garde-Copie",
     statusBarStyle: "black-translucent",
   },
   openGraph: {
     images: ["/og-image.png"],
     type: "website",
-    siteName: "Filigrane Facile",
+    siteName: "Garde-Copie",
     locale: "fr-FR",
-    url: "https://filigraneur.fr",
-    title: "Filigraneur - Filigrane Facile et Sécurisé",
-    description:
-      "🇫🇷 Version SECURISÉE et OPEN SOURCE du site de l'état (qui lui présente des vulnérabilités)",
+    url: siteUrl,
+    title: "Garde-Copie - Vos documents, réservés à leur destinataire",
+    description,
     countryName: "France",
   },
 };
