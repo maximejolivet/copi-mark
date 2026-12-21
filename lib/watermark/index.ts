@@ -16,10 +16,13 @@ export async function watermarkDocument(
   if (file.type === "application/pdf") {
     if (!(await isPdfFile(file))) {
       throw new WatermarkError(
-        "Le fichier PDF semble corrompu ou invalide. Essayez un autre fichier."
+        "Ce PDF ne peut pas être lu. Essayez-en un autre."
       );
     }
     return renderPdfPages(file, text, style);
+  }
+  if (file.type === "image/svg+xml") {
+    throw new WatermarkError("Les SVG ne sont pas pris en charge. Utilisez PNG, JPEG, WebP ou GIF.");
   }
   if (file.type.startsWith("image/")) {
     return [await renderImage(file, text, style)];

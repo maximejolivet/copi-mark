@@ -16,10 +16,11 @@ export default function DocumentPicker({ inputRef, onPick }: Props) {
         id="document"
         ref={inputRef}
         type="file"
-        accept="image/*,application/pdf"
+        accept="image/png,image/jpeg,image/webp,image/gif,application/pdf"
         onChange={(e) => {
           const file = e.target.files?.[0];
           if (file) onPick(file);
+          e.target.value = "";
         }}
         className="w-full text-sm text-muted file:mr-3 file:border file:rounded-lg file:border-0 file:bg-accent file:px-3 file:py-2 file:font-semibold file:text-white hover:file:bg-accent-hover"
       />

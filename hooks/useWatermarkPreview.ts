@@ -4,7 +4,7 @@ import { useCallback, useRef, useState } from "react";
 import { watermarkDocument, WatermarkError, stackPages } from "@/lib/watermark";
 import type { Watermark, WatermarkStyle } from "@/lib/watermark/style";
 
-const GENERIC_ERROR = "Erreur lors du traitement du fichier. Réessayez avec un autre fichier.";
+const GENERIC_ERROR = "Impossible de traiter ce fichier. Essayez-en un autre.";
 
 export type PreviewStatus = "idle" | "loading" | "ready" | "error";
 

@@ -15,12 +15,15 @@ const PagePreview = dynamic(() => import("@/components/PagePreview"), {
   loading: () => <div className="min-h-[14rem] w-full border border-line bg-surface md:min-h-[28rem]" />,
 });
 
-const DEFAULT_TEXT = "Dossier / NOM PRENOM / DD/MM/YYYY"; // used when the field is empty
+// Used as the starting text and when the field is empty: today's date, in French format.
+const defaultText = () => `Dossier - Identité - ${new Date().toLocaleDateString("fr-FR")}`;
 const AUTO_PREVIEW_DELAY_MS = 400;
+
+const textOrDefault = (value: string) => value || defaultText();
 
 export default function WatermarkTool() {
   const [file, setFile] = useState<File | null>(null);
-  const [text, setText] = useState(DEFAULT_TEXT);
+  const [text, setText] = useState(defaultText);
   const [style, setStyle] = useState<WatermarkStyle>(DEFAULT_STYLE);
   const [autoPreview, setAutoPreview] = useState(true);
   const [pageCount, setPageCount] = useState(0);
@@ -28,28 +31,28 @@ export default function WatermarkTool() {
   const { status, applied, error, generate, downloadCanvas } = useWatermarkPreview();
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const imageUrlRef = useRef<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
-  // Free the image URL when the component unmounts.
+  // Free each image URL when it is replaced, and the last one on unmount.
   useEffect(() => () => {
-    if (imageUrlRef.current) URL.revokeObjectURL(imageUrlRef.current);
-  }, []);
+    if (imageUrl) URL.revokeObjectURL(imageUrl);
+  }, [imageUrl]);
+
+  // Drop a pending auto-preview when the tool unmounts.
+  useEffect(() => () => clearTimeout(timer.current), []);
 
   const schedulePreview = (target: File, value: string, look: WatermarkStyle) => {
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => generate(target, value || DEFAULT_TEXT, look), AUTO_PREVIEW_DELAY_MS);
+    timer.current = setTimeout(() => generate(target, textOrDefault(value), look), AUTO_PREVIEW_DELAY_MS);
   };
 
   const pickFile = (picked: File) => {
-    if (imageUrlRef.current) URL.revokeObjectURL(imageUrlRef.current);
-    imageUrlRef.current = picked.type.startsWith("image/") ? URL.createObjectURL(picked) : null;
-    setImageUrl(imageUrlRef.current);
+    setImageUrl(picked.type.startsWith("image/") ? URL.createObjectURL(picked) : null);
     setFile(picked);
     setPageCount(0);
     setPageIndex(0);
     clearTimeout(timer.current);
-    generate(picked, text || DEFAULT_TEXT, style);
+    generate(picked, textOrDefault(text), style);
   };
 
   const changeText = (value: string) => {
@@ -70,7 +73,7 @@ export default function WatermarkTool() {
   const applyNow = () => {
     if (!file) return;
     clearTimeout(timer.current);
-    generate(file, text || DEFAULT_TEXT, style);
+    generate(file, textOrDefault(text), style);
   };
 
   const download = () => {

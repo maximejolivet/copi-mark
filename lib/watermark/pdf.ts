@@ -12,20 +12,26 @@ export async function renderPdfPages(
   text: string,
   style: WatermarkStyle
 ): Promise<HTMLCanvasElement[]> {
+  let task: ReturnType<typeof pdfjs.getDocument>;
   let doc: PDFDocumentProxy;
   try {
     const data = new Uint8Array(await file.arrayBuffer());
-    doc = await pdfjs.getDocument({ data }).promise;
+    task = pdfjs.getDocument({ data });
+    doc = await task.promise;
   } catch {
     return [documentInfoPage(file, text, style)];
   }
-  if (doc.numPages === 0) return [documentInfoPage(file, text, style)];
-
-  const pages: HTMLCanvasElement[] = [];
-  for (let n = 1; n <= doc.numPages; n++) {
-    pages.push(await renderPage(doc, n, text, style));
+  try {
+    if (doc.numPages === 0) return [documentInfoPage(file, text, style)];
+    const pages: HTMLCanvasElement[] = [];
+    for (let n = 1; n <= doc.numPages; n++) {
+      pages.push(await renderPage(doc, n, text, style));
+    }
+    return pages;
+  } finally {
+    // Destroying the loading task also releases the document and its worker resources.
+    await task.destroy();
   }
-  return pages;
 }
 
 async function renderPage(

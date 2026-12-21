@@ -6,7 +6,8 @@ export type WatermarkStyle = {
 
 export type Watermark = { text: string; style: WatermarkStyle };
 
-export const DEFAULT_STYLE: WatermarkStyle = { color: "#c80000", opacity: 0.7, density: 3 };
+// Mid grey stays visible on both white and dark pages.
+export const DEFAULT_STYLE: WatermarkStyle = { color: "#808080", opacity: 0.2, density: 3 };
 
 export const DENSITY_LABELS = ["Très espacée", "Espacée", "Normale", "Serrée", "Très serrée"];
 

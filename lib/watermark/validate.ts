@@ -1,7 +1,7 @@
-// A PDF starts with "%PDF-" and, within its first KB, has basic PDF keywords.
+// The PDF header may follow junk bytes, but must appear in the first KB (PDF spec).
 export function looksLikePdf(head: Uint8Array): boolean {
   const text = String.fromCharCode(...head.subarray(0, 1024));
-  return text.startsWith("%PDF-") && /obj|xref|trailer/.test(text);
+  return text.includes("%PDF-") && /obj|xref|trailer/.test(text);
 }
 
 export async function isPdfFile(file: File): Promise<boolean> {

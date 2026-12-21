@@ -33,7 +33,7 @@ export default function WatermarkForm({
         value={text}
         onChange={(e) => onTextChange(e.target.value)}
         className="w-full rounded-lg border border-field bg-surface px-3 py-2.5 text-fg placeholder:text-muted focus:border-fg"
-        placeholder="Exemple : Dossier / NOM PRENOM / DD/MM/YYYY"
+        placeholder="Dossier - Identité - JJ/MM/AAAA"
       />
       <div className="flex flex-col gap-3 border-t border-line pt-4">
         <label className="flex items-center justify-between text-sm">
@@ -81,7 +81,7 @@ export default function WatermarkForm({
           onChange={(e) => onAutoPreviewChange(e.target.checked)}
           className="size-4 accent-accent"
         />
-        Aperçu auto
+        Aperçu automatique
       </label>
       {!autoPreview && (
         <button

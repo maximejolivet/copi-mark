@@ -77,7 +77,7 @@ export default function PagePreview({
               onClick={onDownload}
               className="rounded-lg bg-accent px-4 py-2 font-semibold text-white hover:bg-accent-hover"
             >
-              Télécharger le fichier filigrané
+              Télécharger en PNG
             </button>
           </div>
         )}
@@ -92,7 +92,7 @@ export default function PagePreview({
             file={file}
             onLoadSuccess={({ numPages }) => onPageCount(numPages)}
             loading={<p className="text-muted">Chargement de l&apos;aperçu…</p>}
-            error={<p className="text-danger">Aperçu impossible pour ce PDF.</p>}
+            error={<p className="text-danger">Aperçu impossible pour ce PDF. Essayez un autre fichier.</p>}
           >
             <Sheet watermark={overlay} label={`Page ${pageIndex + 1} sur ${pageCount} du document, avec filigrane`}>
               <Page
