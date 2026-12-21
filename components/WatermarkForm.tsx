@@ -32,7 +32,7 @@ export default function WatermarkForm({
         type="text"
         value={text}
         onChange={(e) => onTextChange(e.target.value)}
-        className="w-full rounded-lg border border-line bg-surface px-3 py-2.5 text-fg placeholder:text-muted focus:border-fg"
+        className="w-full rounded-lg border border-field bg-surface px-3 py-2.5 text-fg placeholder:text-muted focus:border-fg"
         placeholder="Exemple : Dossier / NOM PRENOM / DD/MM/YYYY"
       />
       <div className="flex flex-col gap-3 border-t border-line pt-4">
@@ -42,7 +42,7 @@ export default function WatermarkForm({
             type="color"
             value={style.color}
             onChange={(e) => onStyleChange({ ...style, color: e.target.value })}
-            className="h-8 w-12 cursor-pointer rounded border border-line bg-surface p-0.5"
+            className="h-8 w-12 cursor-pointer rounded border border-field bg-surface p-0.5"
           />
         </label>
         <label className="flex flex-col gap-1 text-sm">

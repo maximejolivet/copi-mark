@@ -82,7 +82,7 @@ export default function WatermarkTool() {
   };
 
   return (
-    <main className="mx-auto grid w-full max-w-6xl flex-1 items-start gap-8 px-5 py-6 md:grid-cols-[1fr_18rem] md:gap-10 md:py-12">
+    <main id="main" className="mx-auto grid w-full max-w-6xl flex-1 items-start gap-8 px-5 py-6 md:grid-cols-[1fr_18rem] md:gap-10 md:py-12">
       <section aria-label="Aperçu" className="order-2 min-w-0 md:order-1">
         <PagePreview
           file={file}

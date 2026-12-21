@@ -12,6 +12,7 @@
   --color-fg: #f5f1ef;
   --color-muted: #a49c9e;
   --color-line: #3a3437;
+  --color-field: #7a7176; /* 3:1 minimum for input and control borders (WCAG 1.4.11) */
   --color-accent: #d93a2e;
   --color-accent-hover: #b82f25;
   --color-danger: #ff7a6e;

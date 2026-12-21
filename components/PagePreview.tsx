@@ -44,7 +44,7 @@ export default function PagePreview({
 
   return (
     <div className="flex w-full flex-col gap-4">
-      <div className="flex min-h-9 items-center justify-between gap-4">
+      <div className="flex min-h-9 flex-wrap items-center justify-between gap-3">
         <div>
         {pageCount > 1 && (
           <nav aria-label="Pages du document" className="flex items-center gap-3">
@@ -75,7 +75,7 @@ export default function PagePreview({
             <button
               type="button"
               onClick={onDownload}
-              className="whitespace-nowrap rounded-lg bg-accent px-4 py-2 font-semibold text-white hover:bg-accent-hover"
+              className="rounded-lg bg-accent px-4 py-2 font-semibold text-white hover:bg-accent-hover"
             >
               Télécharger le fichier filigrané
             </button>
@@ -94,7 +94,7 @@ export default function PagePreview({
             loading={<p className="text-muted">Chargement de l&apos;aperçu…</p>}
             error={<p className="text-danger">Aperçu impossible pour ce PDF.</p>}
           >
-            <Sheet watermark={overlay}>
+            <Sheet watermark={overlay} label={`Page ${pageIndex + 1} sur ${pageCount} du document, avec filigrane`}>
               <Page
                 pageNumber={pageIndex + 1}
                 width={pageWidth}
@@ -125,17 +125,17 @@ export default function PagePreview({
             Choisissez un document pour voir l&apos;aperçu
           </button>
         )}
-        {visible && status === "loading" && <span className="sr-only">Filigrane en cours</span>}
+        {visible && status === "loading" && <span role="status" className="sr-only">Filigrane en cours</span>}
       </div>
 
       {visible && isPdf && (
-        <div role="toolbar" aria-label="Affichage de l'aperçu" className="flex items-center justify-end gap-2 text-sm">
+        <div role="toolbar" aria-label="Affichage de l'aperçu" className="flex flex-wrap items-center justify-end gap-2 text-sm">
           <button
             type="button"
             aria-label="Zoom arrière"
             onClick={() => setZoom((z) => Math.max(0.5, round(z - 0.25)))}
             disabled={zoom <= 0.5}
-            className="rounded-lg border border-line px-3 py-1 text-fg hover:border-fg disabled:text-muted"
+            className="rounded-lg border border-field px-3 py-1 text-fg hover:border-fg disabled:text-muted"
           >
             −
           </button>
@@ -147,7 +147,7 @@ export default function PagePreview({
             aria-label="Zoom avant"
             onClick={() => setZoom((z) => Math.min(2, round(z + 0.25)))}
             disabled={zoom >= 2}
-            className="rounded-lg border border-line px-3 py-1 text-fg hover:border-fg disabled:text-muted"
+            className="rounded-lg border border-field px-3 py-1 text-fg hover:border-fg disabled:text-muted"
           >
             +
           </button>
@@ -166,10 +166,10 @@ export default function PagePreview({
 }
 
 // A page with the watermark drawn on top. The overlay follows the page size.
-function Sheet({ watermark, children }: { watermark: Watermark | null; children: React.ReactNode }) {
+function Sheet({ watermark, label, children }: { watermark: Watermark | null; label?: string; children: React.ReactNode }) {
   const [ref, size] = useElementSize<HTMLDivElement>();
   return (
-    <div ref={ref} className="relative m-auto">
+    <div ref={ref} className="relative m-auto" role={label ? "img" : undefined} aria-label={label}>
       {children}
       {watermark?.text && size.width > 0 && (
         <WatermarkOverlay watermark={watermark} width={size.width} height={size.height} />
