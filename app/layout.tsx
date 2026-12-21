@@ -8,8 +8,6 @@ const font = Instrument_Sans({
   display: "swap",
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
-
 const description =
   "Ajoutez un filigrane à vos copies de documents (carte d'identité, justificatifs) directement dans votre navigateur : aucun fichier n'est envoyé sur un serveur.";
 
@@ -23,7 +21,6 @@ export const metadata: Metadata = {
     "filigrane local",
     "garde-copie",
   ],
-  metadataBase: new URL(siteUrl),
   applicationName: "Garde-Copie",
   robots: { index: true, follow: true },
   creator: "Maxime Jolivet",

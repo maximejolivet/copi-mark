@@ -23,8 +23,6 @@ npm install
 npm run dev
 ```
 
-Variable d'environnement optionnelle : `NEXT_PUBLIC_SITE_URL` (URL publique du site, utilisée pour les métadonnées Open Graph).
-
 ## Origine du projet et licence
 
 Garde-Copie est un fork de **[Filigraneur](https://github.com/cyberclarence/filigraneur)**, créé par **CyberClarence**. Merci à lui pour le travail d'origine.
