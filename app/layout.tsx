@@ -22,6 +22,7 @@ export const metadata: Metadata = {
     "garde-copie",
   ],
   applicationName: "Garde-Copie",
+  referrer: "strict-origin-when-cross-origin",
   robots: { index: true, follow: true },
   creator: "Maxime Jolivet",
   appleWebApp: { title: "Garde-Copie", statusBarStyle: "black-translucent" },
