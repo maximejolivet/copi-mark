@@ -10,17 +10,17 @@ Un filigrane est un moyen de **dissuasion**, pas une protection absolue : il com
 
 ## Ce qui distingue Garde-Copie
 
-- **Traitement 100 % local** : le rendu des PDF et des images se fait dans votre navigateur grâce à [PDF.js](https://mozilla.github.io/pdf.js/) (Mozilla).
+- **Traitement 100 % local** : le rendu des PDF et des images se fait dans votre navigateur grâce à [PDF.js](https://mozilla.github.io/pdf.js/) (Mozilla), utilisé directement et via [react-pdf](https://github.com/wojtekmaj/react-pdf) pour l'aperçu.
 - **Zéro transfert** : vos documents ne quittent jamais votre appareil.
 - **Open source** : le code est public et vérifiable.
 
 ## Développement
 
-Stack : Next.js, TailwindCSS, PDF.js, Cloudflare Pages.
+Stack : Next.js (export statique), TailwindCSS, PDF.js, react-pdf.
 
 ```bash
-bun install      # ou npm install
-bun run dev
+npm install
+npm run dev
 ```
 
 Variable d'environnement optionnelle : `NEXT_PUBLIC_SITE_URL` (URL publique du site, utilisée pour les métadonnées Open Graph).
