@@ -1,33 +1,97 @@
 "use client";
-import { useEffect } from "react";
 
-interface WatermarkFormProps {
-  watermarkText: string;
-  onWatermarkChange: (text: string) => void;
-  onApplyWatermark: () => void;
-}
+import { DENSITY_LABELS, type WatermarkStyle } from "@/lib/watermark/style";
+
+type Props = {
+  text: string;
+  onTextChange: (text: string) => void;
+  style: WatermarkStyle;
+  onStyleChange: (style: WatermarkStyle) => void;
+  autoPreview: boolean;
+  onAutoPreviewChange: (enabled: boolean) => void;
+  onApply: () => void;
+};
 
 export default function WatermarkForm({
-  watermarkText,
-  onWatermarkChange,
-  onApplyWatermark,
-}: WatermarkFormProps) {
-  useEffect(() => {}, []);
+  text,
+  onTextChange,
+  style,
+  onStyleChange,
+  autoPreview,
+  onAutoPreviewChange,
+  onApply,
+}: Props) {
   return (
-    <div className="flex flex-col w-full gap-2">
+    <div className="flex flex-col gap-3">
+      <label htmlFor="watermark-text" className="text-sm font-medium">
+        <span className="mr-2 tabular-nums text-muted">2</span>
+        Texte du filigrane
+      </label>
       <input
+        id="watermark-text"
         type="text"
-        value={watermarkText}
-        onChange={(e) => onWatermarkChange(e.target.value)}
-        className="w-full px-3 py-2  border rounded"
-        placeholder="Entrez le texte du filigrane (ex: usage exclusif site.com)"
+        value={text}
+        onChange={(e) => onTextChange(e.target.value)}
+        className="w-full rounded-lg border border-line bg-surface px-3 py-2.5 text-fg placeholder:text-muted focus:border-fg"
+        placeholder="Exemple : Dossier / NOM PRENOM / DD/MM/YYYY"
       />
-      <button
-        onClick={onApplyWatermark}
-        className="w-full px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
-      >
-        Appliquer le filigrane
-      </button>
+      <div className="flex flex-col gap-3 border-t border-line pt-4">
+        <label className="flex items-center justify-between text-sm">
+          Couleur
+          <input
+            type="color"
+            value={style.color}
+            onChange={(e) => onStyleChange({ ...style, color: e.target.value })}
+            className="h-8 w-12 cursor-pointer rounded border border-line bg-surface p-0.5"
+          />
+        </label>
+        <label className="flex flex-col gap-1 text-sm">
+          <span className="flex justify-between">
+            Opacité <span className="tabular-nums text-muted">{Math.round(style.opacity * 100)} %</span>
+          </span>
+          <input
+            type="range"
+            min={10}
+            max={100}
+            step={5}
+            value={Math.round(style.opacity * 100)}
+            onChange={(e) => onStyleChange({ ...style, opacity: Number(e.target.value) / 100 })}
+            className="accent-accent"
+          />
+        </label>
+        <label className="flex flex-col gap-1 text-sm">
+          <span className="flex justify-between">
+            Répétition <span className="text-muted">{DENSITY_LABELS[style.density - 1]}</span>
+          </span>
+          <input
+            type="range"
+            min={1}
+            max={5}
+            step={1}
+            value={style.density}
+            onChange={(e) => onStyleChange({ ...style, density: Number(e.target.value) })}
+            className="accent-accent"
+          />
+        </label>
+      </div>
+      <label className="flex items-center gap-2 text-sm">
+        <input
+          type="checkbox"
+          checked={autoPreview}
+          onChange={(e) => onAutoPreviewChange(e.target.checked)}
+          className="size-4 accent-accent"
+        />
+        Aperçu auto
+      </label>
+      {!autoPreview && (
+        <button
+          type="button"
+          onClick={onApply}
+          className="w-full rounded-lg bg-accent px-4 py-2.5 font-semibold text-white hover:bg-accent-hover"
+        >
+          Appliquer le filigrane
+        </button>
+      )}
     </div>
   );
 }

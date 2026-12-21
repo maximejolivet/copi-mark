@@ -1,6 +1,36 @@
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/* Dark only: the browser draws scrollbars and form controls in dark mode too. */
+:root {
+  color-scheme: dark;
+}
 
+@theme {
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+  --color-canvas: #141214;
+  --color-surface: #1f1c1e;
+  --color-fg: #f5f1ef;
+  --color-muted: #a49c9e;
+  --color-line: #3a3437;
+  --color-accent: #d93a2e;
+  --color-accent-hover: #b82f25;
+  --color-danger: #ff7a6e;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-canvas);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-fg);
+    outline-offset: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

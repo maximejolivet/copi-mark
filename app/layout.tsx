@@ -1,19 +1,12 @@
 import type { Metadata } from "next";
-// import localFont from "next/font/local";
+import { Instrument_Sans } from "next/font/google";
 import "./globals.css";
 
-// const geistSans = localFont({
-//   src: "./fonts/GeistVF.woff",
-//   variable: "--font-geist-sans",
-//   weight: "100 900",
-// });
-// const geistMono = localFont({
-//   src: "./fonts/GeistMonoVF.woff",
-//   variable: "--font-geist-mono",
-//   weight: "100 900",
-// });
-
-export const runtime = "edge";
+const font = Instrument_Sans({
+  subsets: ["latin"],
+  variable: "--font-instrument",
+  display: "swap",
+});
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
@@ -23,9 +16,6 @@ const description =
 export const metadata: Metadata = {
   title: "Garde-Copie - Vos documents, réservés à leur destinataire",
   description,
-  icons: {
-    icon: "/favicon.ico",
-  },
   keywords: [
     "filigrane",
     "filigrane document",
@@ -35,42 +25,16 @@ export const metadata: Metadata = {
   ],
   metadataBase: new URL(siteUrl),
   applicationName: "Garde-Copie",
-  robots: {
-    index: true,
-    follow: true,
-  },
-
+  robots: { index: true, follow: true },
   creator: "Maxime Jolivet",
-  appleWebApp: {
-    title: "Garde-Copie",
-    statusBarStyle: "black-translucent",
-  },
-  openGraph: {
-    images: ["/og-image.png"],
-    type: "website",
-    siteName: "Garde-Copie",
-    locale: "fr-FR",
-    url: siteUrl,
-    title: "Garde-Copie - Vos documents, réservés à leur destinataire",
-    description,
-    countryName: "France",
-  },
+  appleWebApp: { title: "Garde-Copie", statusBarStyle: "black-translucent" },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="fr" className="h-[100%] w-[100%]">
-      <body
-        // ${geistSans.variable} ${geistMono.variable}
-        className={` antialiased flex flex-col items-center justify-center w-[100vw] h-[100%] overflow-auto select-none `}
-      >
-        <div className="h-full w-full flex flex-col relative overflow-auto select-none">
-          {children}
-        </div>
+    <html lang="fr">
+      <body className={`${font.variable} min-h-dvh bg-canvas font-sans text-fg antialiased`}>
+        {children}
       </body>
     </html>
   );
