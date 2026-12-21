@@ -6,7 +6,7 @@ import { useLocale } from "@/lib/i18n/locale";
 
 type Props = {
   inputRef: RefObject<HTMLInputElement | null>;
-  onPick: (file: File) => void;
+  onPick: (files: File[]) => void;
 };
 
 export default function DocumentPicker({ inputRef, onPick }: Props) {
@@ -21,6 +21,7 @@ export default function DocumentPicker({ inputRef, onPick }: Props) {
         id="document"
         inputRef={inputRef}
         accept="image/png,image/jpeg,image/webp,image/gif,application/pdf"
+        multiple
         onPick={onPick}
       />
     </div>

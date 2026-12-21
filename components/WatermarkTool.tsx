@@ -3,13 +3,17 @@
 import { useEffect, useRef, useState, type DragEvent } from "react";
 import dynamic from "next/dynamic";
 import { saveAs } from "file-saver";
+import { zipSync } from "fflate";
 import DocumentPicker from "@/components/DocumentPicker";
 import WatermarkForm from "@/components/WatermarkForm";
 import { useWatermarkPreview } from "@/hooks/useWatermarkPreview";
 import SignaturePanel from "@/components/SignaturePanel";
 import { DEFAULT_STYLE, type WatermarkStyle } from "@/lib/watermark/style";
 import { buildPdf } from "@/lib/watermark/export";
+import { watermarkDocument } from "@/lib/watermark";
 import { stampPages, type Placement, type Signature } from "@/lib/watermark/sign";
+import { fingerprint, withFingerprint } from "@/lib/watermark/fingerprint";
+import { DEFAULT_TEMPLATE, fillTemplate, type Fields } from "@/lib/watermark/template";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useLocale } from "@/lib/i18n/locale";
 import type { MessageKey } from "@/lib/i18n/messages";
@@ -21,11 +25,22 @@ const PagePreview = dynamic(() => import("@/components/PagePreview"), {
   loading: () => <div className="min-h-56 w-full rounded-3xl bg-desk md:min-h-112" />,
 });
 
-// Used as the starting text and when the field is empty: today's date, in French format.
-const defaultText = () => `Dossier - Identité - ${new Date().toLocaleDateString("fr-FR")}`;
 const AUTO_PREVIEW_DELAY_MS = 400;
 
-const textOrDefault = (value: string) => value || defaultText();
+// The text with its placeholders filled in. An empty text falls back to the default template.
+const resolveText = (value: string, fields: Fields) => fillTemplate(value || DEFAULT_TEMPLATE, fields);
+
+// Two files with the same name get a number, so none overwrites another in the archive.
+const uniqueName = (name: string, taken: Set<string>) => {
+  let candidate = name;
+  for (let n = 2; taken.has(candidate); n++) candidate = name.replace(/\.pdf$/, `-${n}.pdf`);
+  return candidate;
+};
+
+const baseName = (name: string) => name.replace(/\.[^.]+$/, "");
+
+// Archive entry names without accents: some unzip tools mis-read UTF-8 names inside a ZIP.
+const asciiName = (name: string) => name.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
 const TABS = [
   { id: "filigrane", label: "tab.watermark" },
@@ -38,7 +53,11 @@ export default function WatermarkTool() {
   const [tab, setTab] = useState<(typeof TABS)[number]["id"]>("filigrane");
   const [dragging, setDragging] = useState(false);
   const [file, setFile] = useState<File | null>(null);
-  const [text, setText] = useState(defaultText);
+  const [batch, setBatch] = useState<File[]>([]);
+  const [batchBusy, setBatchBusy] = useState(false);
+  const [batchError, setBatchError] = useState<MessageKey | null>(null);
+  const [text, setText] = useState(DEFAULT_TEMPLATE);
+  const [fields, setFields] = useState<Fields>({ nom: "", reference: "" });
   const [style, setStyle] = useState<WatermarkStyle>(DEFAULT_STYLE);
   const [autoPreview, setAutoPreview] = useState(true);
   const [pageCount, setPageCount] = useState(0);
@@ -63,9 +82,9 @@ export default function WatermarkTool() {
   // Drop a pending auto-preview when the tool unmounts.
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  const schedulePreview = (target: File, value: string, look: WatermarkStyle) => {
+  const schedulePreview = (target: File, value: string, look: WatermarkStyle, values: Fields) => {
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => generate(target, textOrDefault(value), look), AUTO_PREVIEW_DELAY_MS);
+    timer.current = setTimeout(() => generate(target, resolveText(value, values), look), AUTO_PREVIEW_DELAY_MS);
   };
 
   const pickFile = (picked: File) => {
@@ -75,40 +94,81 @@ export default function WatermarkTool() {
     setPageIndex(0);
     setPlacement((p) => ({ ...p, page: 0 }));
     clearTimeout(timer.current);
-    generate(picked, textOrDefault(text), style);
+    generate(picked, resolveText(text, fields), style);
+  };
+
+  // One file shows in the preview; several form a batch, downloaded together.
+  const pickFiles = (picked: File[]) => {
+    setBatch(picked.length > 1 ? picked : []);
+    setBatchError(null);
+    if (picked[0]) pickFile(picked[0]);
   };
 
   const changeText = (value: string) => {
     setText(value);
-    if (autoPreview && file) schedulePreview(file, value, style);
+    if (autoPreview && file) schedulePreview(file, value, style, fields);
+  };
+
+  const changeFields = (next: Fields) => {
+    setFields(next);
+    if (autoPreview && file) schedulePreview(file, text, style, next);
   };
 
   const changeStyle = (next: WatermarkStyle) => {
     setStyle(next);
-    if (autoPreview && file) schedulePreview(file, text, next);
+    if (autoPreview && file) schedulePreview(file, text, next, fields);
   };
 
   const changeAutoPreview = (enabled: boolean) => {
     setAutoPreview(enabled);
-    if (enabled && file) schedulePreview(file, text, style);
+    if (enabled && file) schedulePreview(file, text, style, fields);
   };
 
   const applyNow = () => {
     if (!file) return;
     clearTimeout(timer.current);
-    generate(file, textOrDefault(text), style);
+    generate(file, resolveText(text, fields), style);
   };
 
   const placeSignature = (x: number, y: number) => setPlacement((p) => ({ ...p, page: pageIndex, x, y }));
 
   const changeSignatureWidth = (width: number) => setPlacement((p) => ({ ...p, width }));
 
+  // Signature and fingerprint are added to the pages of one source file, then it becomes a PDF.
+  const finish = async (source: File, pages: HTMLCanvasElement[]): Promise<Blob> => {
+    const code = await fingerprint(source);
+    const signed = signature ? await stampPages(pages, signature, placement) : pages;
+    return buildPdf(withFingerprint(signed, code));
+  };
+
   const download = async () => {
     if (!file) return;
-    let pages = downloadPages();
+    if (batch.length > 1) return downloadBatch();
+    const pages = downloadPages();
     if (pages.length === 0) return;
-    if (signature) pages = await stampPages(pages, signature, placement);
-    saveAs(await buildPdf(pages), `${file.name.replace(/\.[^.]+$/, "")}-filigrané.pdf`);
+    saveAs(await finish(file, pages), `${baseName(file.name)}-filigrané.pdf`);
+  };
+
+  const downloadBatch = async () => {
+    setBatchBusy(true);
+    setBatchError(null);
+    try {
+      const entries: Record<string, Uint8Array> = {};
+      const names = new Set<string>();
+      for (const source of batch) {
+        const pages = await watermarkDocument(source, resolveText(text, fields), style);
+        const pdf = await finish(source, pages);
+        const name = uniqueName(asciiName(`${baseName(source.name)}-filigrané.pdf`), names);
+        names.add(name);
+        entries[name] = new Uint8Array(await pdf.arrayBuffer());
+      }
+      saveAs(new Blob([zipSync(entries) as BlobPart], { type: "application/zip" }), "garde-copie-lot.zip");
+    } catch (err) {
+      console.error(err);
+      setBatchError("error.generic");
+    } finally {
+      setBatchBusy(false);
+    }
   };
 
   return (
@@ -123,8 +183,8 @@ export default function WatermarkTool() {
         onDrop={(e: DragEvent<HTMLElement>) => {
           e.preventDefault();
           setDragging(false);
-          const dropped = e.dataTransfer.files[0];
-          if (dropped) pickFile(dropped);
+          const dropped = Array.from(e.dataTransfer.files);
+          if (dropped.length > 0) pickFiles(dropped);
         }}
         className={`order-2 min-w-0 rounded-3xl md:order-1 ${dragging ? "ring-2 ring-brand ring-offset-4 ring-offset-canvas" : ""}`}
       >
@@ -147,7 +207,12 @@ export default function WatermarkTool() {
       </section>
 
       <aside className="order-1 flex flex-col gap-8 rounded-3xl border border-line bg-surface p-5 md:order-2 md:sticky md:top-8">
-        <DocumentPicker inputRef={inputRef} onPick={pickFile} />
+        <DocumentPicker inputRef={inputRef} onPick={pickFiles} />
+        {batch.length > 1 && (
+          <p className="border-l-2 border-brand pl-3 text-sm text-soft" aria-live="polite">
+            {batchBusy ? t("batch.busy") : t("batch.info", { n: batch.length })}
+          </p>
+        )}
         <Tabs value={tab} onValueChange={(value) => setTab(value as Tab)} className="flex flex-col gap-6">
           <TabsList variant="line" aria-label={t("tabs.label")} className="grid w-full grid-cols-2 gap-0 rounded-none border-b border-line p-0 group-data-horizontal/tabs:h-auto">
             {TABS.map(({ id, label }) => (
@@ -165,6 +230,8 @@ export default function WatermarkTool() {
             <WatermarkForm
               text={text}
               onTextChange={changeText}
+              fields={fields}
+              onFieldsChange={changeFields}
               style={style}
               onStyleChange={changeStyle}
               autoPreview={autoPreview}
@@ -181,9 +248,9 @@ export default function WatermarkTool() {
             />
           </TabsContent>
         </Tabs>
-        {error && (
+        {(error || batchError) && (
           <p role="alert" className="border-l-2 border-brand pl-3 text-sm text-danger">
-            {t(error)}
+            {t(batchError ?? error ?? "error.generic")}
           </p>
         )}
         <p className="border-l-2 border-line pl-3 text-sm text-soft">{t("note.local")}</p>

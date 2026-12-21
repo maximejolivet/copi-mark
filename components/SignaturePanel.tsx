@@ -108,7 +108,7 @@ export default function SignaturePanel({ signature, onSignature, width, onWidthC
       <label htmlFor="signature-file" className="text-sm font-medium">
         {t("sig.import")}
       </label>
-      <FileField id="signature-file" accept="image/png,image/jpeg,image/webp" onPick={importImage} />
+      <FileField id="signature-file" accept="image/png,image/jpeg,image/webp" onPick={([file]) => importImage(file)} />
       {error && (
         <p role="alert" className="text-sm text-danger">
           {t(error)}
