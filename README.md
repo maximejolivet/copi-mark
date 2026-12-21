@@ -1,6 +1,6 @@
-# Garde-Copie - Vos documents, réservés à leur destinataire
+# Copimark - Vos documents, réservés à leur destinataire
 
-Garde-Copie ajoute un filigrane à vos copies de documents (carte d'identité, justificatifs de domicile, fiches de paie...) **directement dans votre navigateur**. Aucun fichier n'est envoyé sur un serveur.
+Copimark ajoute un filigrane à vos copies de documents (carte d'identité, justificatifs de domicile, fiches de paie...) **directement dans votre navigateur**. Aucun fichier n'est envoyé sur un serveur.
 
 ## Pourquoi un filigrane ?
 
@@ -8,7 +8,7 @@ Quand vous envoyez la copie d'une pièce d'identité pour un dossier de location
 
 Un filigrane est un moyen de **dissuasion**, pas une protection absolue : il complique la réutilisation d'un document, il ne la rend pas impossible.
 
-## Ce qui distingue Garde-Copie
+## Ce qui distingue Copimark
 
 - **Traitement 100 % local** : le rendu des PDF et des images se fait dans votre navigateur grâce à [PDF.js](https://mozilla.github.io/pdf.js/) (Mozilla), utilisé directement et via [react-pdf](https://github.com/wojtekmaj/react-pdf) pour l'aperçu.
 - **Zéro transfert** : vos documents ne quittent jamais votre appareil.
@@ -25,7 +25,7 @@ npm run dev
 
 ## Origine du projet et licence
 
-Garde-Copie est un fork de **[Filigraneur](https://github.com/cyberclarence/filigraneur)**, créé par **CyberClarence**. Merci à lui pour le travail d'origine.
+Copimark est un fork de **[Filigraneur](https://github.com/cyberclarence/filigraneur)**, créé par **CyberClarence**. Merci à lui pour le travail d'origine.
 
 Depuis décembre 2026, ce fork est maintenu par [Maxime Jolivet](https://github.com/maximejolivet) et a été modifié par rapport à l'original (changement de nom, textes, et évolutions listées dans l'historique Git).
 

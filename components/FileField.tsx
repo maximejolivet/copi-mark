@@ -6,12 +6,13 @@ import { useLocale } from "@/lib/i18n/locale";
 type Props = {
   id: string;
   accept: string;
-  onPick: (file: File) => void;
+  onPick: (files: File[]) => void;
   inputRef?: RefObject<HTMLInputElement | null>;
+  multiple?: boolean;
 };
 
 // The native file input stays in the DOM for keyboard and screen readers; the visible control is a label.
-export default function FileField({ id, accept, onPick, inputRef }: Props) {
+export default function FileField({ id, accept, onPick, inputRef, multiple }: Props) {
   const { t } = useLocale();
   const [name, setName] = useState<string | null>(null);
 
@@ -22,12 +23,13 @@ export default function FileField({ id, accept, onPick, inputRef }: Props) {
         ref={inputRef}
         type="file"
         accept={accept}
+        multiple={multiple}
         className="peer sr-only"
         onChange={(e) => {
-          const file = e.target.files?.[0];
-          if (file) {
-            setName(file.name);
-            onPick(file);
+          const files = Array.from(e.target.files ?? []);
+          if (files.length > 0) {
+            setName(files.length > 1 ? t("file.count", { n: files.length }) : files[0].name);
+            onPick(files);
           }
           e.target.value = "";
         }}

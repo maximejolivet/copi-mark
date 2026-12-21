@@ -15,20 +15,20 @@ const description =
   "Ajoutez un filigrane à vos copies de documents (carte d'identité, justificatifs) directement dans votre navigateur : aucun fichier n'est envoyé sur un serveur.";
 
 export const metadata: Metadata = {
-  title: "Garde-Copie - Vos documents, réservés à leur destinataire",
+  title: "Copimark - Vos documents, réservés à leur destinataire",
   description,
   keywords: [
     "filigrane",
     "filigrane document",
     "filigrane carte d'identité",
     "filigrane local",
-    "garde-copie",
+    "copimark",
   ],
-  applicationName: "Garde-Copie",
+  applicationName: "Copimark",
   referrer: "strict-origin-when-cross-origin",
   robots: { index: true, follow: true },
   creator: "Maxime Jolivet",
-  appleWebApp: { title: "Garde-Copie", statusBarStyle: "black-translucent" },
+  appleWebApp: { title: "Copimark", statusBarStyle: "black-translucent" },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

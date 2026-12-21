@@ -7,7 +7,7 @@ const fr = {
   "lang.fr": "Français",
   "lang.en": "English",
 
-  "footer.by": "Garde-Copie par",
+  "footer.by": "Copimark par",
   "footer.trust": "Aucun stockage sur serveur : vos fichiers restent dans votre navigateur et ne sont jamais envoyés. RGPD friendly.",
   "footer.fork": ", fork de",
   "footer.origin": "par CyberClarence. Licence",
@@ -21,6 +21,12 @@ const fr = {
   "step.document": "Document (Image ou PDF)",
   "file.choose": "Choisir un fichier",
   "file.none": "Aucun fichier choisi",
+  "file.count": "{n} fichiers",
+  "batch.info": "Lot de {n} documents : ils seront téléchargés dans une archive ZIP.",
+  "batch.busy": "Filigrane du lot en cours",
+  "watermark.name": "Nom",
+  "watermark.reference": "Référence",
+  "watermark.variables": "Variables : {date}, {nom}, {reference}",
 
   "watermark.text": "Texte du filigrane",
   "watermark.placeholder": "Dossier - Identité - JJ/MM/AAAA",
@@ -79,7 +85,7 @@ const en: Record<MessageKey, string> = {
   "lang.fr": "Français",
   "lang.en": "English",
 
-  "footer.by": "Garde-Copie by",
+  "footer.by": "Copimark by",
   "footer.trust": "No server storage: your files stay in your browser and are never uploaded. GDPR friendly.",
   "footer.fork": ", fork of",
   "footer.origin": "by CyberClarence. License",
@@ -93,6 +99,12 @@ const en: Record<MessageKey, string> = {
   "step.document": "Document (image or PDF)",
   "file.choose": "Choose a file",
   "file.none": "No file chosen",
+  "file.count": "{n} files",
+  "batch.info": "Batch of {n} documents: they will be downloaded in a ZIP archive.",
+  "batch.busy": "Watermarking the batch",
+  "watermark.name": "Name",
+  "watermark.reference": "Reference",
+  "watermark.variables": "Variables: {date}, {nom}, {reference}",
 
   "watermark.text": "Watermark text",
   "watermark.placeholder": "Folder - Identity - DD/MM/YYYY",
