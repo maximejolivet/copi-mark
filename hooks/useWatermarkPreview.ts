@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import { watermarkDocument, WatermarkError, stackPages } from "@/lib/watermark";
+import { watermarkDocument, WatermarkError } from "@/lib/watermark";
 import type { Watermark, WatermarkStyle } from "@/lib/watermark/style";
 
 const GENERIC_ERROR = "Impossible de traiter ce fichier. Essayez-en un autre.";
@@ -38,11 +38,8 @@ export function useWatermarkPreview() {
     }
   }, []);
 
-  // The whole document as one PNG, for download.
-  const downloadCanvas = useCallback(
-    () => (canvases.current.length ? stackPages(canvases.current) : null),
-    []
-  );
+  // One canvas per page, for the PDF download.
+  const downloadPages = useCallback(() => canvases.current, []);
 
-  return { status, applied, error, generate, downloadCanvas };
+  return { status, applied, error, generate, downloadPages };
 }

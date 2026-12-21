@@ -25,7 +25,7 @@ Idées tirées d'une liste de fonctions d'outils PDF. Rien n'est décidé.
 - [ ] **Filigrane, options avancées** : position, police, et filigrane en image (logo, tampon).
 - [ ] **Modifier un PDF** : ajouter du texte, des images, des formes ou des annotations manuscrites.
 - [ ] **Formulaires PDF** : détecter les champs, en ajouter, ou remplir un formulaire existant.
-- [ ] **Signer** : signature manuscrite ou image de signature, à apposer soi-même. Pas de signature électronique avec tiers, qui demande un serveur.
+- [x] **Signer** : signature manuscrite ou image de signature, à apposer soi-même. Pas de signature électronique avec tiers, qui demande un serveur.
 - [ ] **Censurer** : supprimer réellement le texte et les images sous la zone, pas seulement la masquer. Un simple aplat laisse le contenu récupérable.
 
 ### Sécurité

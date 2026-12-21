@@ -9,7 +9,7 @@ export default function DocumentPicker({ inputRef, onPick }: Props) {
   return (
     <div className="flex flex-col gap-3">
       <label htmlFor="document" className="text-sm font-medium">
-        <span className="mr-2 tabular-nums text-muted">1</span>
+        <span className="mr-2 inline-flex size-6 items-center justify-center rounded-md bg-surface text-xs tabular-nums text-fg">1</span>
         Document (image ou PDF)
       </label>
       <input

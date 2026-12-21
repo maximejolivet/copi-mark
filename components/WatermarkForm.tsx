@@ -24,7 +24,7 @@ export default function WatermarkForm({
   return (
     <div className="flex flex-col gap-3">
       <label htmlFor="watermark-text" className="text-sm font-medium">
-        <span className="mr-2 tabular-nums text-muted">2</span>
+        <span className="mr-2 inline-flex size-6 items-center justify-center rounded-md bg-surface text-xs tabular-nums text-fg">2</span>
         Texte du filigrane
       </label>
       <input

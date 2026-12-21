@@ -6,7 +6,10 @@ import { saveAs } from "file-saver";
 import DocumentPicker from "@/components/DocumentPicker";
 import WatermarkForm from "@/components/WatermarkForm";
 import { useWatermarkPreview } from "@/hooks/useWatermarkPreview";
+import SignaturePanel from "@/components/SignaturePanel";
 import { DEFAULT_STYLE, type WatermarkStyle } from "@/lib/watermark/style";
+import { buildPdf } from "@/lib/watermark/export";
+import { stampPages, type Placement, type Signature } from "@/lib/watermark/sign";
 
 // The preview uses pdf.js and browser-only APIs, so it is rendered on the client only.
 const PagePreview = dynamic(() => import("@/components/PagePreview"), {
@@ -21,15 +24,23 @@ const AUTO_PREVIEW_DELAY_MS = 400;
 
 const textOrDefault = (value: string) => value || defaultText();
 
+const TABS = [
+  { id: "filigrane", label: "Filigrane" },
+  { id: "signature", label: "Signature" },
+] as const;
+
 export default function WatermarkTool() {
+  const [tab, setTab] = useState<(typeof TABS)[number]["id"]>("filigrane");
   const [file, setFile] = useState<File | null>(null);
   const [text, setText] = useState(defaultText);
   const [style, setStyle] = useState<WatermarkStyle>(DEFAULT_STYLE);
   const [autoPreview, setAutoPreview] = useState(true);
   const [pageCount, setPageCount] = useState(0);
   const [pageIndex, setPageIndex] = useState(0);
-  const { status, applied, error, generate, downloadCanvas } = useWatermarkPreview();
+  const { status, applied, error, generate, downloadPages } = useWatermarkPreview();
   const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [signature, setSignature] = useState<Signature | null>(null);
+  const [placement, setPlacement] = useState<Placement>({ page: 0, x: 0.6, y: 0.75, width: 0.25 });
   const inputRef = useRef<HTMLInputElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
@@ -37,6 +48,11 @@ export default function WatermarkTool() {
   useEffect(() => () => {
     if (imageUrl) URL.revokeObjectURL(imageUrl);
   }, [imageUrl]);
+
+  // Same for the signature image, which is replaced on each drawing.
+  useEffect(() => () => {
+    if (signature) URL.revokeObjectURL(signature.url);
+  }, [signature]);
 
   // Drop a pending auto-preview when the tool unmounts.
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -51,6 +67,7 @@ export default function WatermarkTool() {
     setFile(picked);
     setPageCount(0);
     setPageIndex(0);
+    setPlacement((p) => ({ ...p, page: 0 }));
     clearTimeout(timer.current);
     generate(picked, textOrDefault(text), style);
   };
@@ -76,12 +93,16 @@ export default function WatermarkTool() {
     generate(file, textOrDefault(text), style);
   };
 
-  const download = () => {
-    const canvas = downloadCanvas();
-    if (!file || !canvas) return;
-    canvas.toBlob((blob) => {
-      if (blob) saveAs(blob, `${file.name.replace(/\.[^.]+$/, "")}-filigrané.png`);
-    }, "image/png");
+  const placeSignature = (x: number, y: number) => setPlacement((p) => ({ ...p, page: pageIndex, x, y }));
+
+  const changeSignatureWidth = (width: number) => setPlacement((p) => ({ ...p, width }));
+
+  const download = async () => {
+    if (!file) return;
+    let pages = downloadPages();
+    if (pages.length === 0) return;
+    if (signature) pages = await stampPages(pages, signature, placement);
+    saveAs(await buildPdf(pages), `${file.name.replace(/\.[^.]+$/, "")}-filigrané.pdf`);
   };
 
   return (
@@ -92,6 +113,9 @@ export default function WatermarkTool() {
           imageUrl={imageUrl}
           status={status}
           watermark={applied}
+          signature={signature}
+          placement={placement}
+          onPlace={placeSignature}
           pageIndex={pageIndex}
           pageCount={pageCount}
           onPageCount={setPageCount}
@@ -103,15 +127,46 @@ export default function WatermarkTool() {
 
       <aside className="order-1 flex flex-col gap-8 md:order-2 md:sticky md:top-8">
         <DocumentPicker inputRef={inputRef} onPick={pickFile} />
-        <WatermarkForm
-          text={text}
-          onTextChange={changeText}
-          style={style}
-          onStyleChange={changeStyle}
-          autoPreview={autoPreview}
-          onAutoPreviewChange={changeAutoPreview}
-          onApply={applyNow}
-        />
+        <div className="flex flex-col gap-6">
+          <div role="tablist" aria-label="Réglages" className="grid grid-cols-2 border-b border-line">
+            {TABS.map(({ id, label }) => (
+              <button
+                key={id}
+                id={`tab-${id}`}
+                type="button"
+                role="tab"
+                aria-selected={tab === id}
+                aria-controls={`panel-${id}`}
+                onClick={() => setTab(id)}
+                className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium ${
+                  tab === id ? "border-accent text-fg" : "border-transparent text-muted hover:text-fg"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          {/* Both panels stay mounted, so the drawn signature survives a tab switch. */}
+          <div id="panel-filigrane" role="tabpanel" aria-labelledby="tab-filigrane" hidden={tab !== "filigrane"}>
+            <WatermarkForm
+              text={text}
+              onTextChange={changeText}
+              style={style}
+              onStyleChange={changeStyle}
+              autoPreview={autoPreview}
+              onAutoPreviewChange={changeAutoPreview}
+              onApply={applyNow}
+            />
+          </div>
+          <div id="panel-signature" role="tabpanel" aria-labelledby="tab-signature" hidden={tab !== "signature"}>
+            <SignaturePanel
+              signature={signature}
+              onSignature={setSignature}
+              width={placement.width}
+              onWidthChange={changeSignatureWidth}
+            />
+          </div>
+        </div>
         {error && (
           <p role="alert" className="border-l-2 border-accent pl-3 text-sm text-danger">
             {error}

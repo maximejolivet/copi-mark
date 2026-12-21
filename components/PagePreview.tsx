@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { Document, Page } from "react-pdf";
 import "@/lib/pdfjs";
 import type { PreviewStatus } from "@/hooks/useWatermarkPreview";
 import { spacing, type Watermark } from "@/lib/watermark/style";
+import type { Placement, Signature } from "@/lib/watermark/sign";
 
-// Canvas width of the downloaded PNG, used to scale the overlay the same way.
+// Canvas width of the downloaded pages, used to scale the overlay the same way.
 const REFERENCE_WIDTH = 893;
 const MAX_PAGE_WIDTH = 720;
 
@@ -15,6 +16,9 @@ type Props = {
   imageUrl: string | null;
   status: PreviewStatus;
   watermark: Watermark | null;
+  signature: Signature | null;
+  placement: Placement;
+  onPlace: (x: number, y: number) => void;
   pageIndex: number;
   onPageCount: (count: number) => void;
   onPageChange: (index: number) => void;
@@ -28,6 +32,9 @@ export default function PagePreview({
   imageUrl,
   status,
   watermark,
+  signature,
+  placement,
+  onPlace,
   pageIndex,
   onPageCount,
   onPageChange,
@@ -41,6 +48,29 @@ export default function PagePreview({
   const overlay = status === "ready" ? watermark : null;
   const isPdf = file?.type === "application/pdf";
   const pageWidth = Math.min(Math.max(frame.width, 0), MAX_PAGE_WIDTH) * zoom;
+
+  // The signature shows on the page it was placed on. A click on a page moves it there,
+  // keeping the whole image inside the page.
+  const stamp: ReactNode =
+    signature && placement.page === pageIndex ? (
+      // eslint-disable-next-line @next/next/no-img-element -- local blob URL
+      <img
+        src={signature.url}
+        alt="Signature"
+        className="pointer-events-none absolute"
+        style={{ left: `${placement.x * 100}%`, top: `${placement.y * 100}%`, width: `${placement.width * 100}%` }}
+      />
+    ) : null;
+  const place = signature
+    ? (e: MouseEvent<HTMLDivElement>) => {
+        const rect = e.currentTarget.getBoundingClientRect();
+        const height = (placement.width * signature.ratio * rect.width) / rect.height;
+        onPlace(
+          clamp((e.clientX - rect.left) / rect.width, 0, 1 - placement.width),
+          clamp((e.clientY - rect.top) / rect.height, 0, 1 - height)
+        );
+      }
+    : undefined;
 
   return (
     <div className="flex w-full flex-col gap-4">
@@ -77,7 +107,7 @@ export default function PagePreview({
               onClick={onDownload}
               className="rounded-lg bg-accent px-4 py-2 font-semibold text-white hover:bg-accent-hover"
             >
-              Télécharger en PNG
+              Télécharger en PDF
             </button>
           </div>
         )}
@@ -94,7 +124,12 @@ export default function PagePreview({
             loading={<p className="text-muted">Chargement de l&apos;aperçu…</p>}
             error={<p className="text-danger">Aperçu impossible pour ce PDF. Essayez un autre fichier.</p>}
           >
-            <Sheet watermark={overlay} label={`Page ${pageIndex + 1} sur ${pageCount} du document, avec filigrane`}>
+            <Sheet
+              watermark={overlay}
+              stamp={stamp}
+              onClick={place}
+              label={`Page ${pageIndex + 1} sur ${pageCount} du document, avec filigrane`}
+            >
               <Page
                 pageNumber={pageIndex + 1}
                 width={pageWidth}
@@ -106,7 +141,7 @@ export default function PagePreview({
         )}
 
         {visible && imageUrl && file?.type.startsWith("image/") && (
-          <Sheet watermark={overlay}>
+          <Sheet watermark={overlay} stamp={stamp} onClick={place}>
             {/* eslint-disable-next-line @next/next/no-img-element -- local blob URL */}
             <img
               src={imageUrl}
@@ -166,14 +201,33 @@ export default function PagePreview({
 }
 
 // A page with the watermark drawn on top. The overlay follows the page size.
-function Sheet({ watermark, label, children }: { watermark: Watermark | null; label?: string; children: React.ReactNode }) {
+function Sheet({
+  watermark,
+  stamp,
+  onClick,
+  label,
+  children,
+}: {
+  watermark: Watermark | null;
+  stamp?: ReactNode;
+  onClick?: (e: MouseEvent<HTMLDivElement>) => void;
+  label?: string;
+  children: ReactNode;
+}) {
   const [ref, size] = useElementSize<HTMLDivElement>();
   return (
-    <div ref={ref} className="relative m-auto" role={label ? "img" : undefined} aria-label={label}>
+    <div
+      ref={ref}
+      onClick={onClick}
+      className={`relative m-auto${onClick ? " cursor-crosshair" : ""}`}
+      role={label ? "img" : undefined}
+      aria-label={label}
+    >
       {children}
       {watermark?.text && size.width > 0 && (
         <WatermarkOverlay watermark={watermark} width={size.width} height={size.height} />
       )}
+      {stamp}
     </div>
   );
 }
@@ -208,6 +262,10 @@ function WatermarkOverlay({ watermark, width, height }: { watermark: Watermark; 
 
 function round(value: number): number {
   return Math.round(value * 100) / 100;
+}
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(Math.max(value, min), Math.max(min, max));
 }
 
 function useElementSize<T extends HTMLElement>() {

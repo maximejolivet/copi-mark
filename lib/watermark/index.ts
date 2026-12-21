@@ -1,7 +1,6 @@
 import { isPdfFile } from "./validate";
 import { renderPdfPages } from "./pdf";
 import { renderImage } from "./image";
-import { contextOf, createCanvas } from "./canvas";
 import type { WatermarkStyle } from "./style";
 
 // A user-facing error: its message is shown as is.
@@ -28,18 +27,4 @@ export async function watermarkDocument(
     return [await renderImage(file, text, style)];
   }
   throw new WatermarkError("Type de fichier non pris en charge. Choisissez une image ou un PDF.");
-}
-
-// Pages stacked vertically in one image, for download.
-export function stackPages(pages: HTMLCanvasElement[]): HTMLCanvasElement {
-  const width = pages[0].width;
-  const height = pages.reduce((sum, page) => sum + page.height, 0);
-  const canvas = createCanvas(width, height);
-  const ctx = contextOf(canvas);
-  let y = 0;
-  for (const page of pages) {
-    ctx.drawImage(page, 0, y);
-    y += page.height;
-  }
-  return canvas;
 }
