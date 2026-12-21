@@ -7,7 +7,7 @@ const fr = {
   "lang.fr": "Français",
   "lang.en": "English",
 
-  "footer.by": "Garde-Copie par",
+  "footer.by": "Copimark par",
   "footer.trust": "Aucun stockage sur serveur : vos fichiers restent dans votre navigateur et ne sont jamais envoyés. RGPD friendly.",
   "footer.fork": ", fork de",
   "footer.origin": "par CyberClarence. Licence",
@@ -85,7 +85,7 @@ const en: Record<MessageKey, string> = {
   "lang.fr": "Français",
   "lang.en": "English",
 
-  "footer.by": "Garde-Copie by",
+  "footer.by": "Copimark by",
   "footer.trust": "No server storage: your files stay in your browser and are never uploaded. GDPR friendly.",
   "footer.fork": ", fork of",
   "footer.origin": "by CyberClarence. License",

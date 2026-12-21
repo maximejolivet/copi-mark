@@ -9,7 +9,7 @@ export default function Header() {
     <header className="w-full border-b border-line bg-surface">
       <div className="mx-auto flex max-w-6xl flex-col gap-3 px-5 py-6 md:py-8">
         <div className="flex items-center justify-between gap-4">
-          <p className="text-sm font-semibold">Garde-Copie</p>
+          <p className="text-sm font-semibold">Copimark</p>
           <LanguageSwitcher />
         </div>
         <h1 className="text-3xl font-bold leading-tight tracking-tight md:text-4xl md:whitespace-nowrap">

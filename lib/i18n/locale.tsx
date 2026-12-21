@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useMemo, useSyncExternalStore, type ReactNode } from "react";
 import { messages, type Locale, type MessageKey } from "@/lib/i18n/messages";
 
-const STORAGE_KEY = "garde-copie-locale";
+const STORAGE_KEY = "copimark-locale";
 
 type Vars = Record<string, string | number>;
 

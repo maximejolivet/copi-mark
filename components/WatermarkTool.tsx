@@ -162,7 +162,7 @@ export default function WatermarkTool() {
         names.add(name);
         entries[name] = new Uint8Array(await pdf.arrayBuffer());
       }
-      saveAs(new Blob([zipSync(entries) as BlobPart], { type: "application/zip" }), "garde-copie-lot.zip");
+      saveAs(new Blob([zipSync(entries) as BlobPart], { type: "application/zip" }), "copimark-lot.zip");
     } catch (err) {
       console.error(err);
       setBatchError("error.generic");
