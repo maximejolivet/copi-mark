@@ -138,7 +138,7 @@ export default function WatermarkTool() {
                 aria-selected={tab === id}
                 aria-controls={`panel-${id}`}
                 onClick={() => setTab(id)}
-                className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium ${
+                className={`-mb-px min-h-11 border-b-2 px-3 py-2 text-sm font-medium ${
                   tab === id ? "border-accent text-fg" : "border-transparent text-muted hover:text-fg"
                 }`}
               >

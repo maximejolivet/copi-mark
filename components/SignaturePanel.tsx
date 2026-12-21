@@ -93,7 +93,7 @@ export default function SignaturePanel({ signature, onSignature, width, onWidthC
       />
       <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
         <p className="text-muted">Dessinez à la souris ou au doigt.</p>
-        <button type="button" onClick={clear} className="px-2 py-1 text-fg underline underline-offset-4">
+        <button type="button" onClick={clear} className="min-h-11 px-3 text-fg underline underline-offset-4">
           Effacer
         </button>
       </div>
@@ -109,7 +109,7 @@ export default function SignaturePanel({ signature, onSignature, width, onWidthC
           if (file) importImage(file);
           e.target.value = "";
         }}
-        className="w-full text-sm text-muted file:mr-3 file:border file:rounded-lg file:border-0 file:bg-accent file:px-3 file:py-2 file:font-semibold file:text-white hover:file:bg-accent-hover"
+        className="min-h-11 w-full text-sm text-muted file:mr-3 file:border file:rounded-lg file:border-0 file:bg-accent file:px-3 file:py-2 file:font-semibold file:text-white hover:file:bg-accent-hover"
       />
       {error && (
         <p role="alert" className="text-sm text-danger">
@@ -129,7 +129,7 @@ export default function SignaturePanel({ signature, onSignature, width, onWidthC
               step={1}
               value={Math.round(width * 100)}
               onChange={(e) => onWidthChange(Number(e.target.value) / 100)}
-              className="accent-accent"
+              className="h-11 accent-accent"
             />
           </label>
           <p className="text-sm text-muted">Cliquez sur une page pour y placer la signature.</p>

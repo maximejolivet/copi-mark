@@ -82,7 +82,7 @@ export default function PagePreview({
               type="button"
               onClick={() => onPageChange(pageIndex - 1)}
               disabled={pageIndex === 0}
-              className="px-2 py-1 text-fg underline underline-offset-4 disabled:text-muted disabled:no-underline"
+              className="min-h-11 px-3 text-fg underline underline-offset-4 disabled:text-muted disabled:no-underline"
             >
               Page précédente
             </button>
@@ -93,7 +93,7 @@ export default function PagePreview({
               type="button"
               onClick={() => onPageChange(pageIndex + 1)}
               disabled={pageIndex === pageCount - 1}
-              className="px-2 py-1 text-fg underline underline-offset-4 disabled:text-muted disabled:no-underline"
+              className="min-h-11 px-3 text-fg underline underline-offset-4 disabled:text-muted disabled:no-underline"
             >
               Page suivante
             </button>
@@ -105,7 +105,7 @@ export default function PagePreview({
             <button
               type="button"
               onClick={onDownload}
-              className="rounded-lg bg-accent px-4 py-2 font-semibold text-white hover:bg-accent-hover"
+              className="min-h-11 rounded-lg bg-accent px-4 py-2 font-semibold text-white hover:bg-accent-hover"
             >
               Télécharger en PDF
             </button>
@@ -170,7 +170,7 @@ export default function PagePreview({
             aria-label="Zoom arrière"
             onClick={() => setZoom((z) => Math.max(0.5, round(z - 0.25)))}
             disabled={zoom <= 0.5}
-            className="rounded-lg border border-field px-3 py-1 text-fg hover:border-fg disabled:text-muted"
+            className="min-h-11 min-w-11 rounded-lg border border-field px-3 text-fg hover:border-fg disabled:text-muted"
           >
             −
           </button>
@@ -182,7 +182,7 @@ export default function PagePreview({
             aria-label="Zoom avant"
             onClick={() => setZoom((z) => Math.min(2, round(z + 0.25)))}
             disabled={zoom >= 2}
-            className="rounded-lg border border-field px-3 py-1 text-fg hover:border-fg disabled:text-muted"
+            className="min-h-11 min-w-11 rounded-lg border border-field px-3 text-fg hover:border-fg disabled:text-muted"
           >
             +
           </button>
@@ -190,7 +190,7 @@ export default function PagePreview({
             type="button"
             onClick={() => setZoom(1)}
             disabled={zoom === 1}
-            className="px-2 py-1 text-fg underline underline-offset-4 disabled:text-muted disabled:no-underline"
+            className="min-h-11 px-3 text-fg underline underline-offset-4 disabled:text-muted disabled:no-underline"
           >
             Ajuster à la largeur
           </button>

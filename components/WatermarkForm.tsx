@@ -42,7 +42,7 @@ export default function WatermarkForm({
             type="color"
             value={style.color}
             onChange={(e) => onStyleChange({ ...style, color: e.target.value })}
-            className="h-8 w-12 cursor-pointer rounded border border-field bg-surface p-0.5"
+            className="h-11 w-12 cursor-pointer rounded border border-field bg-surface p-0.5"
           />
         </label>
         <label className="flex flex-col gap-1 text-sm">
@@ -56,7 +56,7 @@ export default function WatermarkForm({
             step={5}
             value={Math.round(style.opacity * 100)}
             onChange={(e) => onStyleChange({ ...style, opacity: Number(e.target.value) / 100 })}
-            className="accent-accent"
+            className="h-11 accent-accent"
           />
         </label>
         <label className="flex flex-col gap-1 text-sm">
@@ -70,11 +70,11 @@ export default function WatermarkForm({
             step={1}
             value={style.density}
             onChange={(e) => onStyleChange({ ...style, density: Number(e.target.value) })}
-            className="accent-accent"
+            className="h-11 accent-accent"
           />
         </label>
       </div>
-      <label className="flex items-center gap-2 text-sm">
+      <label className="flex min-h-11 items-center gap-2 text-sm">
         <input
           type="checkbox"
           checked={autoPreview}
