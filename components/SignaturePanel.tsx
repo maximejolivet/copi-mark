@@ -2,6 +2,13 @@
 
 import { useRef, useState, type PointerEvent } from "react";
 import { contextOf } from "@/lib/watermark/canvas";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Slider } from "@/components/ui/slider";
+import FileField from "@/components/FileField";
+import { useLocale } from "@/lib/i18n/locale";
+import type { MessageKey } from "@/lib/i18n/messages";
+import { first } from "@/lib/utils";
 import { exportSignature, loadImage, type Signature } from "@/lib/watermark/sign";
 
 const PAD_WIDTH = 480;
@@ -17,7 +24,8 @@ type Props = {
 export default function SignaturePanel({ signature, onSignature, width, onWidthChange }: Props) {
   const pad = useRef<HTMLCanvasElement>(null);
   const lastPoint = useRef<{ x: number; y: number } | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const { t } = useLocale();
+  const [error, setError] = useState<MessageKey | null>(null);
 
   // Pointer position in the pad's own pixels, whatever its displayed size.
   const pointOf = (e: PointerEvent<HTMLCanvasElement>) => {
@@ -73,7 +81,7 @@ export default function SignaturePanel({ signature, onSignature, width, onWidthC
       onSignature({ url, ratio: img.naturalHeight / img.naturalWidth });
     } catch {
       URL.revokeObjectURL(url);
-      setError("Cette image ne peut pas être lue. Essayez un PNG ou un JPEG.");
+      setError("sig.unreadable");
     }
   };
 
@@ -84,55 +92,45 @@ export default function SignaturePanel({ signature, onSignature, width, onWidthC
         width={PAD_WIDTH}
         height={PAD_HEIGHT}
         role="img"
-        aria-label="Zone de dessin de la signature"
+        aria-label={t("sig.pad")}
         onPointerDown={startStroke}
         onPointerMove={extendStroke}
         onPointerUp={endStroke}
         onPointerCancel={endStroke}
-        className="w-full cursor-crosshair touch-none rounded-lg border border-field bg-white"
+        className="w-full cursor-crosshair touch-none rounded-2xl border border-field bg-white"
       />
       <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
-        <p className="text-muted">Dessinez à la souris ou au doigt.</p>
-        <button type="button" onClick={clear} className="min-h-11 px-3 text-fg underline underline-offset-4">
-          Effacer
-        </button>
+        <p className="text-soft">{t("sig.hint")}</p>
+        <Button type="button" variant="ghost" onClick={clear} className="h-11 px-3 underline underline-offset-4">
+          {t("sig.clear")}
+        </Button>
       </div>
       <label htmlFor="signature-file" className="text-sm font-medium">
-        Ou importer une image
+        {t("sig.import")}
       </label>
-      <input
-        id="signature-file"
-        type="file"
-        accept="image/png,image/jpeg,image/webp"
-        onChange={(e) => {
-          const file = e.target.files?.[0];
-          if (file) importImage(file);
-          e.target.value = "";
-        }}
-        className="min-h-11 w-full text-sm text-muted file:mr-3 file:border file:rounded-lg file:border-0 file:bg-accent file:px-3 file:py-2 file:font-semibold file:text-white hover:file:bg-accent-hover"
-      />
+      <FileField id="signature-file" accept="image/png,image/jpeg,image/webp" onPick={importImage} />
       {error && (
         <p role="alert" className="text-sm text-danger">
-          {error}
+          {t(error)}
         </p>
       )}
       {signature && (
         <>
-          <label className="flex flex-col gap-1 text-sm">
-            <span className="flex justify-between">
-              Taille <span className="tabular-nums text-muted">{Math.round(width * 100)} %</span>
-            </span>
-            <input
-              type="range"
+          <div className="flex flex-col gap-2 text-sm">
+            <div className="flex justify-between">
+              <Label htmlFor="signature-size" className="text-sm font-normal">{t("sig.size")}</Label>
+              <span className="tabular-nums text-soft">{Math.round(width * 100)} %</span>
+            </div>
+            <Slider
+              id="signature-size"
               min={5}
               max={60}
               step={1}
-              value={Math.round(width * 100)}
-              onChange={(e) => onWidthChange(Number(e.target.value) / 100)}
-              className="h-11 accent-accent"
+              value={[Math.round(width * 100)]}
+              onValueChange={(value) => onWidthChange(first(value) / 100)}
             />
-          </label>
-          <p className="text-sm text-muted">Cliquez sur une page pour y placer la signature.</p>
+          </div>
+          <p className="text-sm text-soft">{t("sig.place")}</p>
         </>
       )}
     </div>

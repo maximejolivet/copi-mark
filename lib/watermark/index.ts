@@ -2,9 +2,14 @@ import { isPdfFile } from "./validate";
 import { renderPdfPages } from "./pdf";
 import { renderImage } from "./image";
 import type { WatermarkStyle } from "./style";
+import type { MessageKey } from "@/lib/i18n/messages";
 
-// A user-facing error: its message is shown as is.
-export class WatermarkError extends Error {}
+// A user-facing error: the key of its message, translated where it is shown.
+export class WatermarkError extends Error {
+  constructor(readonly key: MessageKey) {
+    super(key);
+  }
+}
 
 // Returns one watermarked canvas per page (an image is a single page).
 export async function watermarkDocument(
@@ -14,17 +19,15 @@ export async function watermarkDocument(
 ): Promise<HTMLCanvasElement[]> {
   if (file.type === "application/pdf") {
     if (!(await isPdfFile(file))) {
-      throw new WatermarkError(
-        "Ce PDF ne peut pas être lu. Essayez-en un autre."
-      );
+      throw new WatermarkError("error.pdf");
     }
     return renderPdfPages(file, text, style);
   }
   if (file.type === "image/svg+xml") {
-    throw new WatermarkError("Les SVG ne sont pas pris en charge. Utilisez PNG, JPEG, WebP ou GIF.");
+    throw new WatermarkError("error.svg");
   }
   if (file.type.startsWith("image/")) {
     return [await renderImage(file, text, style)];
   }
-  throw new WatermarkError("Type de fichier non pris en charge. Choisissez une image ou un PDF.");
+  throw new WatermarkError("error.type");
 }

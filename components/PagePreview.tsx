@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } f
 import { Document, Page } from "react-pdf";
 import "@/lib/pdfjs";
 import type { PreviewStatus } from "@/hooks/useWatermarkPreview";
+import { useLocale } from "@/lib/i18n/locale";
 import { spacing, type Watermark } from "@/lib/watermark/style";
 import type { Placement, Signature } from "@/lib/watermark/sign";
 
@@ -25,6 +26,7 @@ type Props = {
   pageCount: number;
   onChooseDocument: () => void;
   onDownload: () => void;
+  dragging?: boolean; // a file is held over the page
 };
 
 export default function PagePreview({
@@ -41,7 +43,9 @@ export default function PagePreview({
   pageCount,
   onChooseDocument,
   onDownload,
+  dragging,
 }: Props) {
+  const { t } = useLocale();
   const [frameRef, frame] = useElementSize<HTMLDivElement>();
   const [zoom, setZoom] = useState(1); // 1 = fit to the frame width
   const visible = file !== null && status !== "error";
@@ -56,7 +60,7 @@ export default function PagePreview({
       // eslint-disable-next-line @next/next/no-img-element -- local blob URL
       <img
         src={signature.url}
-        alt="Signature"
+        alt={t("sig.alt")}
         className="pointer-events-none absolute"
         style={{ left: `${placement.x * 100}%`, top: `${placement.y * 100}%`, width: `${placement.width * 100}%` }}
       />
@@ -77,25 +81,25 @@ export default function PagePreview({
       <div className="flex min-h-9 flex-wrap items-center justify-between gap-3">
         <div>
         {pageCount > 1 && (
-          <nav aria-label="Pages du document" className="flex items-center gap-3">
+          <nav aria-label={t("pages.nav")} className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => onPageChange(pageIndex - 1)}
               disabled={pageIndex === 0}
-              className="min-h-11 px-3 text-fg underline underline-offset-4 disabled:text-muted disabled:no-underline"
+              className="min-h-11 px-3 text-fg underline underline-offset-4 disabled:text-soft disabled:no-underline"
             >
-              Page précédente
+              {t("pages.prev")}
             </button>
-            <p className="text-sm tabular-nums text-muted" aria-live="polite">
-              Page {pageIndex + 1} sur {pageCount}
+            <p className="text-sm tabular-nums text-soft" aria-live="polite">
+              {t("pages.count", { page: pageIndex + 1, total: pageCount })}
             </p>
             <button
               type="button"
               onClick={() => onPageChange(pageIndex + 1)}
               disabled={pageIndex === pageCount - 1}
-              className="min-h-11 px-3 text-fg underline underline-offset-4 disabled:text-muted disabled:no-underline"
+              className="min-h-11 px-3 text-fg underline underline-offset-4 disabled:text-soft disabled:no-underline"
             >
-              Page suivante
+              {t("pages.next")}
             </button>
           </nav>
         )}
@@ -105,9 +109,9 @@ export default function PagePreview({
             <button
               type="button"
               onClick={onDownload}
-              className="min-h-11 rounded-lg bg-accent px-4 py-2 font-semibold text-white hover:bg-accent-hover"
+              className="cta-press min-h-14 rounded-full bg-brand px-7 py-3 font-semibold text-white hover:bg-brand-hover"
             >
-              Télécharger en PDF
+              {t("download")}
             </button>
           </div>
         )}
@@ -115,20 +119,58 @@ export default function PagePreview({
 
       <div
         ref={frameRef}
-        className="flex min-h-[14rem] w-full items-center justify-center overflow-auto rounded-2xl border border-line bg-surface p-4 md:min-h-[28rem]"
+        className="relative flex min-h-56 w-full items-center justify-center overflow-auto rounded-3xl bg-desk p-4 md:min-h-112"
       >
+        {visible && isPdf && (
+          <div
+            role="toolbar"
+            aria-label={t("zoom.toolbar")}
+            className="absolute left-3 top-3 z-10 flex items-center gap-1 rounded-full border border-line bg-surface p-1 text-sm"
+          >
+            <button
+              type="button"
+              aria-label={t("zoom.out")}
+              onClick={() => setZoom((z) => Math.max(0.5, round(z - 0.25)))}
+              disabled={zoom <= 0.5}
+              className="flex size-11 items-center justify-center rounded-full text-lg font-semibold text-fg hover:bg-muted disabled:text-soft disabled:hover:bg-transparent"
+            >
+              −
+            </button>
+            <span className="w-14 text-center font-semibold tabular-nums text-fg" aria-live="polite">
+              {Math.round(zoom * 100)} %
+            </span>
+            <button
+              type="button"
+              aria-label={t("zoom.in")}
+              onClick={() => setZoom((z) => Math.min(2, round(z + 0.25)))}
+              disabled={zoom >= 2}
+              className="flex size-11 items-center justify-center rounded-full text-lg font-semibold text-fg hover:bg-muted disabled:text-soft disabled:hover:bg-transparent"
+            >
+              +
+            </button>
+            <button
+              type="button"
+              aria-label={t("zoom.fit")}
+              onClick={() => setZoom(1)}
+              disabled={zoom === 1}
+              className="ml-1 flex h-11 items-center rounded-full bg-muted px-4 font-semibold text-fg hover:bg-line disabled:text-soft disabled:hover:bg-muted"
+            >
+              {t("zoom.fitShort")}
+            </button>
+          </div>
+        )}
         {visible && isPdf && pageWidth > 0 && (
           <Document
             file={file}
             onLoadSuccess={({ numPages }) => onPageCount(numPages)}
-            loading={<p className="text-muted">Chargement de l&apos;aperçu…</p>}
-            error={<p className="text-danger">Aperçu impossible pour ce PDF. Essayez un autre fichier.</p>}
+            loading={<p className="text-soft">{t("preview.loading")}</p>}
+            error={<p className="text-danger">{t("preview.error")}</p>}
           >
             <Sheet
               watermark={overlay}
               stamp={stamp}
               onClick={place}
-              label={`Page ${pageIndex + 1} sur ${pageCount} du document, avec filigrane`}
+              label={t("pages.label", { page: pageIndex + 1, total: pageCount })}
             >
               <Page
                 pageNumber={pageIndex + 1}
@@ -145,7 +187,7 @@ export default function PagePreview({
             {/* eslint-disable-next-line @next/next/no-img-element -- local blob URL */}
             <img
               src={imageUrl}
-              alt={`Aperçu du document avec filigrane`}
+              alt={t("preview.imageAlt")}
               className="block max-h-[60vh] max-w-full object-contain shadow-sm md:max-h-[70vh]"
             />
           </Sheet>
@@ -155,47 +197,34 @@ export default function PagePreview({
           <button
             type="button"
             onClick={onChooseDocument}
-            className="px-6 py-10 text-muted hover:text-fg"
+            data-dragging={dragging || undefined}
+            className="group flex w-full flex-col items-center gap-6 rounded-3xl border-2 border-dashed border-field bg-surface px-6 py-14 text-center transition-colors hover:border-fg"
           >
-            Choisissez un document pour voir l&apos;aperçu
+            {/* An empty sheet already carries the mark the tool will stamp on the document. */}
+            <span aria-hidden="true" className="drop-sheet relative block aspect-[1/1.414] w-40 overflow-hidden rounded-xl bg-white shadow-[0_0_0_1px_var(--color-line)] md:w-48">
+              <svg className="absolute inset-0 size-full" viewBox="0 0 200 283" preserveAspectRatio="xMidYMid slice">
+                <defs>
+                  <pattern id="drop-mark" width="110" height="80" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)">
+                    <text x="6" y="46" fontSize="15" fontWeight="700" fill="#7c8493" fillOpacity="0.4">{t("drop.mark")}</text>
+                  </pattern>
+                </defs>
+                <rect width="100%" height="100%" fill="url(#drop-mark)" />
+              </svg>
+              <span className="absolute inset-x-6 top-8 flex flex-col gap-2.5">
+                <span className="h-2 rounded-full bg-line" />
+                <span className="h-2 rounded-full bg-line" />
+                <span className="h-2 w-2/3 rounded-full bg-line" />
+              </span>
+            </span>
+            <span className="flex flex-col gap-1.5">
+              <span className="text-lg font-bold text-fg">{t("drop.title")}</span>
+              <span className="text-sm text-soft">{t("drop.hint")}</span>
+            </span>
           </button>
         )}
-        {visible && status === "loading" && <span role="status" className="sr-only">Filigrane en cours</span>}
+        {visible && status === "loading" && <span role="status" className="sr-only">{t("preview.busy")}</span>}
       </div>
 
-      {visible && isPdf && (
-        <div role="toolbar" aria-label="Affichage de l'aperçu" className="flex flex-wrap items-center justify-end gap-2 text-sm">
-          <button
-            type="button"
-            aria-label="Zoom arrière"
-            onClick={() => setZoom((z) => Math.max(0.5, round(z - 0.25)))}
-            disabled={zoom <= 0.5}
-            className="min-h-11 min-w-11 rounded-lg border border-field px-3 text-fg hover:border-fg disabled:text-muted"
-          >
-            −
-          </button>
-          <span className="w-14 text-center tabular-nums text-muted" aria-live="polite">
-            {Math.round(zoom * 100)} %
-          </span>
-          <button
-            type="button"
-            aria-label="Zoom avant"
-            onClick={() => setZoom((z) => Math.min(2, round(z + 0.25)))}
-            disabled={zoom >= 2}
-            className="min-h-11 min-w-11 rounded-lg border border-field px-3 text-fg hover:border-fg disabled:text-muted"
-          >
-            +
-          </button>
-          <button
-            type="button"
-            onClick={() => setZoom(1)}
-            disabled={zoom === 1}
-            className="min-h-11 px-3 text-fg underline underline-offset-4 disabled:text-muted disabled:no-underline"
-          >
-            Ajuster à la largeur
-          </button>
-        </div>
-      )}
     </div>
   );
 }
@@ -240,8 +269,9 @@ function WatermarkOverlay({ watermark, width, height }: { watermark: Watermark; 
   const gap = spacing(style.density);
   const tileWidth = fontSize * 0.6 * text.length * gap.x; // monospace glyph ≈ 0.6 em
   const tileHeight = gap.y * k;
+  // Mounts with each finished preview, so the stamp plays again on every new watermark.
   return (
-    <svg aria-hidden className="pointer-events-none absolute inset-0" width={width} height={height}>
+    <svg aria-hidden className="watermark-stamp pointer-events-none absolute inset-0" width={width} height={height}>
       <defs>
         <pattern
           id={id}

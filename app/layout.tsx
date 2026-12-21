@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
-import { Instrument_Sans } from "next/font/google";
+import { Figtree } from "next/font/google";
 import "./globals.css";
+import SkipLink from "@/components/SkipLink";
+import { LocaleProvider } from "@/lib/i18n/locale";
 
-const font = Instrument_Sans({
+const font = Figtree({
   subsets: ["latin"],
-  variable: "--font-instrument",
+  variable: "--font-figtree",
+  weight: ["400", "500", "600", "700", "800"],
   display: "swap",
 });
 
@@ -32,13 +35,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="fr">
       <body className={`${font.variable} min-h-dvh bg-canvas font-sans text-fg antialiased`}>
-        <a
-          href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-accent focus:px-4 focus:py-2 focus:text-white"
-        >
-          Aller au contenu
-        </a>
-        {children}
+        <LocaleProvider>
+          <SkipLink />
+          {children}
+        </LocaleProvider>
       </body>
     </html>
   );

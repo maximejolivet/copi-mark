@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type DragEvent } from "react";
 import dynamic from "next/dynamic";
 import { saveAs } from "file-saver";
 import DocumentPicker from "@/components/DocumentPicker";
@@ -10,12 +10,15 @@ import SignaturePanel from "@/components/SignaturePanel";
 import { DEFAULT_STYLE, type WatermarkStyle } from "@/lib/watermark/style";
 import { buildPdf } from "@/lib/watermark/export";
 import { stampPages, type Placement, type Signature } from "@/lib/watermark/sign";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useLocale } from "@/lib/i18n/locale";
+import type { MessageKey } from "@/lib/i18n/messages";
 
 // The preview uses pdf.js and browser-only APIs, so it is rendered on the client only.
 const PagePreview = dynamic(() => import("@/components/PagePreview"), {
   ssr: false,
   // Same frame as the real preview, so the layout does not jump when it loads.
-  loading: () => <div className="min-h-[14rem] w-full border border-line bg-surface md:min-h-[28rem]" />,
+  loading: () => <div className="min-h-56 w-full rounded-3xl bg-desk md:min-h-112" />,
 });
 
 // Used as the starting text and when the field is empty: today's date, in French format.
@@ -25,12 +28,15 @@ const AUTO_PREVIEW_DELAY_MS = 400;
 const textOrDefault = (value: string) => value || defaultText();
 
 const TABS = [
-  { id: "filigrane", label: "Filigrane" },
-  { id: "signature", label: "Signature" },
+  { id: "filigrane", label: "tab.watermark" },
+  { id: "signature", label: "tab.signature" },
 ] as const;
+type Tab = (typeof TABS)[number]["id"];
 
 export default function WatermarkTool() {
+  const { t } = useLocale();
   const [tab, setTab] = useState<(typeof TABS)[number]["id"]>("filigrane");
+  const [dragging, setDragging] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [text, setText] = useState(defaultText);
   const [style, setStyle] = useState<WatermarkStyle>(DEFAULT_STYLE);
@@ -107,11 +113,26 @@ export default function WatermarkTool() {
 
   return (
     <main id="main" className="mx-auto grid w-full max-w-6xl flex-1 items-start gap-8 px-5 py-6 md:grid-cols-[1fr_18rem] md:gap-10 md:py-12">
-      <section aria-label="Aperçu" className="order-2 min-w-0 md:order-1">
+      <section
+        aria-label={t("preview.label")}
+        onDragOver={(e: DragEvent<HTMLElement>) => {
+          e.preventDefault();
+          setDragging(true);
+        }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={(e: DragEvent<HTMLElement>) => {
+          e.preventDefault();
+          setDragging(false);
+          const dropped = e.dataTransfer.files[0];
+          if (dropped) pickFile(dropped);
+        }}
+        className={`order-2 min-w-0 rounded-3xl md:order-1 ${dragging ? "ring-2 ring-brand ring-offset-4 ring-offset-canvas" : ""}`}
+      >
         <PagePreview
           file={file}
           imageUrl={imageUrl}
           status={status}
+          dragging={dragging}
           watermark={applied}
           signature={signature}
           placement={placement}
@@ -125,29 +146,22 @@ export default function WatermarkTool() {
         />
       </section>
 
-      <aside className="order-1 flex flex-col gap-8 md:order-2 md:sticky md:top-8">
+      <aside className="order-1 flex flex-col gap-8 rounded-3xl border border-line bg-surface p-5 md:order-2 md:sticky md:top-8">
         <DocumentPicker inputRef={inputRef} onPick={pickFile} />
-        <div className="flex flex-col gap-6">
-          <div role="tablist" aria-label="Réglages" className="grid grid-cols-2 border-b border-line">
+        <Tabs value={tab} onValueChange={(value) => setTab(value as Tab)} className="flex flex-col gap-6">
+          <TabsList variant="line" aria-label={t("tabs.label")} className="grid w-full grid-cols-2 gap-0 rounded-none border-b border-line p-0 group-data-horizontal/tabs:h-auto">
             {TABS.map(({ id, label }) => (
-              <button
+              <TabsTrigger
                 key={id}
-                id={`tab-${id}`}
-                type="button"
-                role="tab"
-                aria-selected={tab === id}
-                aria-controls={`panel-${id}`}
-                onClick={() => setTab(id)}
-                className={`-mb-px min-h-11 border-b-2 px-3 py-2 text-sm font-medium ${
-                  tab === id ? "border-accent text-fg" : "border-transparent text-muted hover:text-fg"
-                }`}
+                value={id}
+                className="h-11 rounded-none px-3 text-sm font-semibold text-soft group-data-horizontal/tabs:after:bottom-[-2px] after:bg-brand data-active:text-fg"
               >
-                {label}
-              </button>
+                {t(label as MessageKey)}
+              </TabsTrigger>
             ))}
-          </div>
+          </TabsList>
           {/* Both panels stay mounted, so the drawn signature survives a tab switch. */}
-          <div id="panel-filigrane" role="tabpanel" aria-labelledby="tab-filigrane" hidden={tab !== "filigrane"}>
+          <TabsContent value="filigrane" keepMounted>
             <WatermarkForm
               text={text}
               onTextChange={changeText}
@@ -157,25 +171,22 @@ export default function WatermarkTool() {
               onAutoPreviewChange={changeAutoPreview}
               onApply={applyNow}
             />
-          </div>
-          <div id="panel-signature" role="tabpanel" aria-labelledby="tab-signature" hidden={tab !== "signature"}>
+          </TabsContent>
+          <TabsContent value="signature" keepMounted>
             <SignaturePanel
               signature={signature}
               onSignature={setSignature}
               width={placement.width}
               onWidthChange={changeSignatureWidth}
             />
-          </div>
-        </div>
+          </TabsContent>
+        </Tabs>
         {error && (
-          <p role="alert" className="border-l-2 border-accent pl-3 text-sm text-danger">
-            {error}
+          <p role="alert" className="border-l-2 border-brand pl-3 text-sm text-danger">
+            {t(error)}
           </p>
         )}
-        <p className="border-l-2 border-line pl-3 text-sm text-muted">
-          Le rendu se fait dans votre navigateur. Votre document ne quitte
-          jamais votre appareil.
-        </p>
+        <p className="border-l-2 border-line pl-3 text-sm text-soft">{t("note.local")}</p>
       </aside>
     </main>
   );

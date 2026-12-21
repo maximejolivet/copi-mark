@@ -3,8 +3,8 @@
 import { useCallback, useRef, useState } from "react";
 import { watermarkDocument, WatermarkError } from "@/lib/watermark";
 import type { Watermark, WatermarkStyle } from "@/lib/watermark/style";
+import type { MessageKey } from "@/lib/i18n/messages";
 
-const GENERIC_ERROR = "Impossible de traiter ce fichier. Essayez-en un autre.";
 
 export type PreviewStatus = "idle" | "loading" | "ready" | "error";
 
@@ -13,7 +13,7 @@ export type PreviewStatus = "idle" | "loading" | "ready" | "error";
 export function useWatermarkPreview() {
   const [status, setStatus] = useState<PreviewStatus>("idle");
   const [applied, setApplied] = useState<Watermark | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<MessageKey | null>(null);
 
   const canvases = useRef<HTMLCanvasElement[]>([]);
   // Each call gets an id; only the latest call may update the state.
@@ -33,7 +33,7 @@ export function useWatermarkPreview() {
       if (id !== requestId.current) return;
       console.error(err);
       canvases.current = [];
-      setError(err instanceof WatermarkError ? err.message : GENERIC_ERROR);
+      setError(err instanceof WatermarkError ? err.key : "error.generic");
       setStatus("error");
     }
   }, []);

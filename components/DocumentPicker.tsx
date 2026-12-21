@@ -1,4 +1,8 @@
+"use client";
+
 import type { RefObject } from "react";
+import FileField from "@/components/FileField";
+import { useLocale } from "@/lib/i18n/locale";
 
 type Props = {
   inputRef: RefObject<HTMLInputElement | null>;
@@ -6,23 +10,18 @@ type Props = {
 };
 
 export default function DocumentPicker({ inputRef, onPick }: Props) {
+  const { t } = useLocale();
   return (
     <div className="flex flex-col gap-3">
       <label htmlFor="document" className="text-sm font-medium">
-        <span className="mr-2 inline-flex size-6 items-center justify-center rounded-md bg-surface text-xs tabular-nums text-fg">1</span>
-        Document (image ou PDF)
+        <span className="mr-2 inline-flex size-6 items-center justify-center rounded-full bg-brand text-xs font-bold tabular-nums text-white">1</span>
+        {t("step.document")}
       </label>
-      <input
+      <FileField
         id="document"
-        ref={inputRef}
-        type="file"
+        inputRef={inputRef}
         accept="image/png,image/jpeg,image/webp,image/gif,application/pdf"
-        onChange={(e) => {
-          const file = e.target.files?.[0];
-          if (file) onPick(file);
-          e.target.value = "";
-        }}
-        className="min-h-11 w-full text-sm text-muted file:mr-3 file:border file:rounded-lg file:border-0 file:bg-accent file:px-3 file:py-2 file:font-semibold file:text-white hover:file:bg-accent-hover"
+        onPick={onPick}
       />
     </div>
   );
