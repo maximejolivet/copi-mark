@@ -2,6 +2,8 @@
 
 Copimark ajoute un filigrane à vos copies de documents (carte d'identité, justificatifs de domicile, fiches de paie...) **directement dans votre navigateur**. Aucun fichier n'est envoyé sur un serveur.
 
+Dépôt : [github.com/maximejolivet/copi-mark](https://github.com/maximejolivet/copi-mark)
+
 ## Pourquoi un filigrane ?
 
 Quand vous envoyez la copie d'une pièce d'identité pour un dossier de location ou une démarche, un filigrane du type « Document destiné uniquement à la location - agence X - 21/12/2026 » rend sa réutilisation frauduleuse beaucoup plus difficile.
