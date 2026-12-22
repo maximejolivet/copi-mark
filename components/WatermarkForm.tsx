@@ -8,7 +8,6 @@ import { Switch } from "@/components/ui/switch";
 import { useLocale } from "@/lib/i18n/locale";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { first } from "@/lib/utils";
-import type { Fields } from "@/lib/watermark/template";
 import type { WatermarkStyle } from "@/lib/watermark/style";
 
 const DENSITY_KEYS: MessageKey[] = ["density.1", "density.2", "density.3", "density.4", "density.5"];
@@ -16,8 +15,6 @@ const DENSITY_KEYS: MessageKey[] = ["density.1", "density.2", "density.3", "dens
 type Props = {
   text: string;
   onTextChange: (text: string) => void;
-  fields: Fields;
-  onFieldsChange: (fields: Fields) => void;
   style: WatermarkStyle;
   onStyleChange: (style: WatermarkStyle) => void;
   autoPreview: boolean;
@@ -28,8 +25,6 @@ type Props = {
 export default function WatermarkForm({
   text,
   onTextChange,
-  fields,
-  onFieldsChange,
   style,
   onStyleChange,
   autoPreview,
@@ -53,17 +48,6 @@ export default function WatermarkForm({
         className="h-10 border-fg bg-surface px-3 text-base"
         placeholder={t("watermark.placeholder")}
       />
-      <p className="text-sm text-soft">{t("watermark.variables")}</p>
-      <div className="grid grid-cols-2 gap-3">
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="watermark-name" className="text-sm font-normal">{t("watermark.name")}</Label>
-          <Input id="watermark-name" type="text" value={fields.nom} onChange={(e) => onFieldsChange({ ...fields, nom: e.target.value })} className="h-10 px-3 text-base" />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="watermark-reference" className="text-sm font-normal">{t("watermark.reference")}</Label>
-          <Input id="watermark-reference" type="text" value={fields.reference} onChange={(e) => onFieldsChange({ ...fields, reference: e.target.value })} className="h-10 px-3 text-base" />
-        </div>
-      </div>
       <div className="flex flex-col gap-4 border-t border-line pt-4">
         <label className="flex min-h-11 items-center justify-between text-sm">
           {t("watermark.color")}

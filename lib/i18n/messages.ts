@@ -24,9 +24,6 @@ const fr = {
   "file.count": "{n} fichiers",
   "batch.info": "Lot de {n} documents : ils seront téléchargés dans une archive ZIP.",
   "batch.busy": "Filigrane du lot en cours",
-  "watermark.name": "Nom",
-  "watermark.reference": "Référence",
-  "watermark.variables": "Variables : {date}, {nom}, {reference}",
 
   "watermark.text": "Texte du filigrane",
   "watermark.placeholder": "Dossier - Identité - JJ/MM/AAAA",
@@ -102,9 +99,6 @@ const en: Record<MessageKey, string> = {
   "file.count": "{n} files",
   "batch.info": "Batch of {n} documents: they will be downloaded in a ZIP archive.",
   "batch.busy": "Watermarking the batch",
-  "watermark.name": "Name",
-  "watermark.reference": "Reference",
-  "watermark.variables": "Variables: {date}, {nom}, {reference}",
 
   "watermark.text": "Watermark text",
   "watermark.placeholder": "Folder - Identity - DD/MM/YYYY",

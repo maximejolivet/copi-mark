@@ -13,7 +13,6 @@ import { buildPdf } from "@/lib/watermark/export";
 import { watermarkDocument } from "@/lib/watermark";
 import { stampPages, type Placement, type Signature } from "@/lib/watermark/sign";
 import { fingerprint, withFingerprint } from "@/lib/watermark/fingerprint";
-import { DEFAULT_TEMPLATE, fillTemplate, type Fields } from "@/lib/watermark/template";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useLocale } from "@/lib/i18n/locale";
 import type { MessageKey } from "@/lib/i18n/messages";
@@ -27,8 +26,6 @@ const PagePreview = dynamic(() => import("@/components/PagePreview"), {
 
 const AUTO_PREVIEW_DELAY_MS = 400;
 
-// The text with its placeholders filled in. An empty text falls back to the default template.
-const resolveText = (value: string, fields: Fields) => fillTemplate(value || DEFAULT_TEMPLATE, fields);
 
 // Two files with the same name get a number, so none overwrites another in the archive.
 const uniqueName = (name: string, taken: Set<string>) => {
@@ -56,8 +53,7 @@ export default function WatermarkTool() {
   const [batch, setBatch] = useState<File[]>([]);
   const [batchBusy, setBatchBusy] = useState(false);
   const [batchError, setBatchError] = useState<MessageKey | null>(null);
-  const [text, setText] = useState(DEFAULT_TEMPLATE);
-  const [fields, setFields] = useState<Fields>({ nom: "", reference: "" });
+  const [text, setText] = useState("");
   const [style, setStyle] = useState<WatermarkStyle>(DEFAULT_STYLE);
   const [autoPreview, setAutoPreview] = useState(true);
   const [pageCount, setPageCount] = useState(0);
@@ -82,9 +78,9 @@ export default function WatermarkTool() {
   // Drop a pending auto-preview when the tool unmounts.
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  const schedulePreview = (target: File, value: string, look: WatermarkStyle, values: Fields) => {
+  const schedulePreview = (target: File, value: string, look: WatermarkStyle) => {
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => generate(target, resolveText(value, values), look), AUTO_PREVIEW_DELAY_MS);
+    timer.current = setTimeout(() => generate(target, value, look), AUTO_PREVIEW_DELAY_MS);
   };
 
   const pickFile = (picked: File) => {
@@ -94,7 +90,7 @@ export default function WatermarkTool() {
     setPageIndex(0);
     setPlacement((p) => ({ ...p, page: 0 }));
     clearTimeout(timer.current);
-    generate(picked, resolveText(text, fields), style);
+    generate(picked, text, style);
   };
 
   // One file shows in the preview; several form a batch, downloaded together.
@@ -106,28 +102,23 @@ export default function WatermarkTool() {
 
   const changeText = (value: string) => {
     setText(value);
-    if (autoPreview && file) schedulePreview(file, value, style, fields);
-  };
-
-  const changeFields = (next: Fields) => {
-    setFields(next);
-    if (autoPreview && file) schedulePreview(file, text, style, next);
+    if (autoPreview && file) schedulePreview(file, value, style);
   };
 
   const changeStyle = (next: WatermarkStyle) => {
     setStyle(next);
-    if (autoPreview && file) schedulePreview(file, text, next, fields);
+    if (autoPreview && file) schedulePreview(file, text, next);
   };
 
   const changeAutoPreview = (enabled: boolean) => {
     setAutoPreview(enabled);
-    if (enabled && file) schedulePreview(file, text, style, fields);
+    if (enabled && file) schedulePreview(file, text, style);
   };
 
   const applyNow = () => {
     if (!file) return;
     clearTimeout(timer.current);
-    generate(file, resolveText(text, fields), style);
+    generate(file, text, style);
   };
 
   const placeSignature = (x: number, y: number) => setPlacement((p) => ({ ...p, page: pageIndex, x, y }));
@@ -156,7 +147,7 @@ export default function WatermarkTool() {
       const entries: Record<string, Uint8Array> = {};
       const names = new Set<string>();
       for (const source of batch) {
-        const pages = await watermarkDocument(source, resolveText(text, fields), style);
+        const pages = await watermarkDocument(source, text, style);
         const pdf = await finish(source, pages);
         const name = uniqueName(asciiName(`${baseName(source.name)}-filigrané.pdf`), names);
         names.add(name);
@@ -230,8 +221,6 @@ export default function WatermarkTool() {
             <WatermarkForm
               text={text}
               onTextChange={changeText}
-              fields={fields}
-              onFieldsChange={changeFields}
               style={style}
               onStyleChange={changeStyle}
               autoPreview={autoPreview}
